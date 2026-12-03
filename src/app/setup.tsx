@@ -4,9 +4,9 @@ import { StyleSheet, View } from 'react-native';
 import { AlertBanner } from '../components/AlertBanner';
 import { Halo } from '../components/Halo';
 import { PresetPicker } from '../components/PresetPicker';
-import { Button, Card, ChoiceList, Field, Screen, T } from '../components/ui';
+import { Button, Card, ChoiceList, Field, Screen, T, Toggle } from '../components/ui';
 import { isValidTime } from '../logic';
-import { FIXED_STATES, useStore, type Channel, type Config } from '../store';
+import { FIXED_STATES, SOUNDS, useStore, type Channel, type Config } from '../store';
 
 const MAX_PER_DAY_CEILING = 8;
 const MIN_INTERVAL_FLOOR = 30;
@@ -15,7 +15,6 @@ const list = (s: string) => s.split(',').map((x) => x.trim()).filter(Boolean);
 
 const THEMES = { 'Seguir o sistema': 'system', Claro: 'light', Escuro: 'dark' } as const;
 const CHANNELS: Record<string, Channel> = { Relógio: 'relogio', Celular: 'celular', 'Os dois': 'ambos' };
-const ONOFF = ['Desligado', 'Ligado'] as const;
 const nameOf = <V,>(m: Record<string, V>, v: V) => Object.keys(m).find((k) => m[k] === v);
 
 export default function Setup() {
@@ -35,13 +34,27 @@ export default function Setup() {
     maxPerDay: String(config.maxPerDay),
     supporter: config.supporter,
   });
+  const [o, setO] = useState({
+    diaryMorningOn: config.diaryMorningOn,
+    diaryEveningOn: config.diaryEveningOn,
+    channel: config.channel,
+    sound: config.sound,
+    soundName: config.soundName,
+    vibration: config.vibration,
+  });
   const [errors, setErrors] = useState<Partial<Record<keyof typeof f, string>>>({});
   const [saved, setSaved] = useState(false);
   const set = (k: keyof typeof f) => (v: string) => setF({ ...f, [k]: v });
 
   const save = () => {
     const e: typeof errors = {};
-    for (const k of ['diaryMorning', 'diaryEvening', 'quietStart', 'quietEnd'] as const) {
+    const timed = [
+      ...(o.diaryMorningOn ? (['diaryMorning'] as const) : []),
+      ...(o.diaryEveningOn ? (['diaryEvening'] as const) : []),
+      'quietStart',
+      'quietEnd',
+    ] as const;
+    for (const k of timed) {
       if (!isValidTime(f[k])) e[k] = 'Use o formato HH:MM, por exemplo 08:30.';
     }
     const interval = Number(f.minIntervalMin);
@@ -69,6 +82,7 @@ export default function Setup() {
       minIntervalMin: interval,
       maxPerDay: max,
       supporter: f.supporter.trim(),
+      ...o,
     };
     updateConfig(patch);
     setSaved(true);
@@ -119,12 +133,7 @@ export default function Setup() {
           value={nameOf(THEMES, config.theme)}
           onChange={(v) => updateConfig({ theme: THEMES[v as keyof typeof THEMES] })}
         />
-        <T variant="bodyBold">Reduzir cor</T>
-        <ChoiceList
-          options={ONOFF}
-          value={ONOFF[config.reduceColor ? 1 : 0]}
-          onChange={(v) => updateConfig({ reduceColor: v === 'Ligado' })}
-        />
+        <Toggle label="Reduzir cor" value={config.reduceColor} onChange={(v) => updateConfig({ reduceColor: v })} />
       </Card>
 
       <Card>
@@ -141,8 +150,14 @@ export default function Setup() {
 
       <Card>
         <T variant="h2">Horários</T>
-        <Field label="Diário da manhã" value={f.diaryMorning} onChangeText={set('diaryMorning')} error={errors.diaryMorning} />
-        <Field label="Diário da noite" value={f.diaryEvening} onChangeText={set('diaryEvening')} error={errors.diaryEvening} />
+        <Toggle label="Diário da manhã" value={o.diaryMorningOn} onChange={(v) => setO({ ...o, diaryMorningOn: v })} />
+        {o.diaryMorningOn && (
+          <Field label="Horário do diário da manhã" value={f.diaryMorning} onChangeText={set('diaryMorning')} error={errors.diaryMorning} />
+        )}
+        <Toggle label="Diário da noite" value={o.diaryEveningOn} onChange={(v) => setO({ ...o, diaryEveningOn: v })} />
+        {o.diaryEveningOn && (
+          <Field label="Horário do diário da noite" value={f.diaryEvening} onChangeText={set('diaryEvening')} error={errors.diaryEvening} />
+        )}
         <Field label="Silêncio começa" value={f.quietStart} onChangeText={set('quietStart')} error={errors.quietStart} />
         <Field label="Silêncio termina" value={f.quietEnd} onChangeText={set('quietEnd')} error={errors.quietEnd} />
         <Field label="Intervalo mínimo entre perguntas (minutos)" value={f.minIntervalMin} onChangeText={set('minIntervalMin')} error={errors.minIntervalMin} />
@@ -152,12 +167,16 @@ export default function Setup() {
       <Card>
         <T variant="h2">Avisos</T>
         <T variant="bodyBold">Onde avisar</T>
-        <ChoiceList options={Object.keys(CHANNELS)} value={nameOf(CHANNELS, config.channel)} onChange={(v) => updateConfig({ channel: CHANNELS[v] })} />
-        <T variant="bodyBold">Som</T>
-        <ChoiceList options={ONOFF} value={ONOFF[config.sound ? 1 : 0]} onChange={(v) => updateConfig({ sound: v === 'Ligado' })} />
-        <T variant="bodyBold">Vibração</T>
-        <ChoiceList options={ONOFF} value={ONOFF[config.vibration ? 1 : 0]} onChange={(v) => updateConfig({ vibration: v === 'Ligado' })} />
-        <T variant="caption" muted>O aviso visual está sempre ligado. Neste protótipo, som e vibração não tocam.</T>
+        <ChoiceList options={Object.keys(CHANNELS)} value={nameOf(CHANNELS, o.channel)} onChange={(v) => setO({ ...o, channel: CHANNELS[v] })} />
+        <Toggle label="Som" value={o.sound} onChange={(v) => setO({ ...o, sound: v })} />
+        {o.sound && (
+          <>
+            <T variant="bodyBold">Qual som</T>
+            <ChoiceList options={SOUNDS} value={o.soundName} onChange={(v) => setO({ ...o, soundName: v })} />
+          </>
+        )}
+        <Toggle label="Vibração" value={o.vibration} onChange={(v) => setO({ ...o, vibration: v })} />
+        <T variant="caption" muted>O aviso visual está sempre ligado. Neste protótipo, o som e a vibração escolhidos ficam salvos, mas não tocam.</T>
       </Card>
 
       <Card>

@@ -46,7 +46,6 @@ export default function Home() {
       <View style={styles.brand}>
         <Halo size={40} />
         <T variant="wordmark">Halo</T>
-        <T variant="caption" muted>(nome provisório)</T>
       </View>
 
       {config.name !== '' && <T variant="h1">Olá, {config.name}.</T>}
@@ -76,8 +75,12 @@ export default function Home() {
         />
       )}
       <Button label="Como estou agora" variant="secondary" onPress={() => router.push('/checkin')} />
-      <Button label="Diário da manhã" variant="secondary" onPress={() => router.push({ pathname: '/diary', params: { turno: 'manha' } })} />
-      <Button label="Diário da noite" variant="secondary" onPress={() => router.push({ pathname: '/diary', params: { turno: 'noite' } })} />
+      {config.diaryMorningOn && (
+        <Button label="Diário da manhã" variant="secondary" onPress={() => router.push({ pathname: '/diary', params: { turno: 'manha' } })} />
+      )}
+      {config.diaryEveningOn && (
+        <Button label="Diário da noite" variant="secondary" onPress={() => router.push({ pathname: '/diary', params: { turno: 'noite' } })} />
+      )}
       <Button label="Retrospectiva de um episódio" variant="secondary" onPress={() => router.push('/retro')} />
       <Button label="Histórico e ajustes" variant="secondary" onPress={() => router.push('/history')} />
       <Button label="Ver no relógio (simulação)" variant="secondary" onPress={() => router.push('/watch')} />

@@ -90,3 +90,17 @@ decisão.
   telas (mesmo lugar sempre, com texto e alvo de 44 px) e abre a mesma tela da configuração
   inicial, já preenchida. Aparência muda na hora; o resto vale ao salvar.
 - **Local:** `src/components/SettingsButton.tsx`, `src/app/_layout.tsx`, `src/app/setup.tsx`.
+
+## ADR-009: interruptores que condicionam horário e som
+
+- **Data:** 2026-12-03
+- **Contexto:** pedir horário de diário e escolha de som para quem não vai usar é carga sem
+  motivo, contra o princípio de baixa carga do projeto.
+- **Decisão:** `Toggle` (role `switch`, estado dito em texto e mostrado pela posição do botão)
+  para diário da manhã, diário da noite, som, vibração e reduzir cor. O horário de cada diário só é
+  pedido e validado se o diário estiver ligado; o Início esconde o diário desligado. Com som
+  ligado, a pessoa escolhe entre 4 sons (`SOUNDS`). Interruptores de avisos e diários ficam no
+  formulário e só valem ao salvar; aparência continua mudando na hora.
+- **Consequências:** o protótipo guarda `soundName`, mas não toca som (sem arquivos de áudio ainda).
+  Quando houver notificação real, mapear cada nome para um arquivo de áudio.
+- **Local:** `src/components/ui.tsx` (Toggle), `src/app/setup.tsx`, `src/store.tsx`, `src/app/index.tsx`.

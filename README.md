@@ -57,6 +57,8 @@ Cap. 7:
 
 - Tema claro, escuro ou do sistema, mais "reduzir cor" e 5 paletas de cores prontas (com contraste
   testado em `src/theme.test.ts`), trocáveis a qualquer momento.
+- Diário da manhã, diário da noite, som e vibração são interruptores: horário e escolha do som só
+  são pedidos se estiverem ligados.
 - Nome opcional na configuração, usado na saudação. O botão "Ajustes" fica no cabeçalho de todas
   as telas e reabre a configuração para editar o que foi respondido.
 - Nenhuma animação de navegação, som ou vibração; o símbolo é estático.
@@ -82,6 +84,6 @@ bun x sharp-cli -i assets/brand/icon.svg -o assets/icon.png removeAlpha
 - O relógio é só uma simulação dentro do app do celular. O app real de relógio (Wear OS, com o
   Samsung Health Sensor SDK) fica para a próxima etapa; ver [ADR.md](ADR.md).
 - Listas (estados, estratégias, contatos) são editadas como texto separado por vírgula.
-- Sem notificações reais: os horários dos diários e as janelas ficam só salvos.
+- Sem notificações reais: os horários dos diários, as janelas e o som escolhido ficam só salvos, e nenhum som toca.
 
 Decisões: [ADR.md](ADR.md). Lições aprendidas: [LESSONS.md](LESSONS.md).

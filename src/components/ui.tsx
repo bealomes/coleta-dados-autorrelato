@@ -72,6 +72,44 @@ export function Button({
   );
 }
 
+/** Interruptor: estado dito em texto e mostrado pela posição do botão, nunca só pela cor. */
+export function Toggle({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
+  const { colors } = useStore();
+  const [focused, setFocused] = useState(false);
+  return (
+    <Pressable
+      accessibilityRole="switch"
+      accessibilityLabel={label}
+      accessibilityState={{ checked: value }}
+      onPress={() => onChange(!value)}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      style={[
+        styles.toggle,
+        {
+          outlineColor: colors.focus,
+          outlineStyle: 'solid',
+          outlineWidth: focused ? 2 : 0,
+          outlineOffset: 2,
+        },
+      ]}
+    >
+      <View style={styles.toggleText}>
+        <T variant="bodyBold">{label}</T>
+        <T variant="caption" muted>{value ? 'Ligado' : 'Desligado'}</T>
+      </View>
+      <View
+        style={[
+          styles.track,
+          { borderColor: colors.borderInput, backgroundColor: value ? colors.primary : colors.bg, alignItems: value ? 'flex-end' : 'flex-start' },
+        ]}
+      >
+        <View style={[styles.thumb, { backgroundColor: value ? colors.onPrimary : colors.textMuted }]} />
+      </View>
+    </Pressable>
+  );
+}
+
 /** Lista de opções de um toque. A seleção aparece com marca e borda, não só com cor. */
 export function ChoiceList({
   options,
@@ -191,6 +229,10 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   choices: { gap: 8 },
+  toggle: { minHeight: MIN_TOUCH, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 12 },
+  toggleText: { flex: 1 },
+  track: { width: 56, height: 32, borderRadius: 16, borderWidth: 2, padding: 3, justifyContent: 'center' },
+  thumb: { width: 22, height: 22, borderRadius: 11 },
   row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   field: { gap: 6 },
   input: { minHeight: MIN_TOUCH, borderWidth: 1.5, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8 },

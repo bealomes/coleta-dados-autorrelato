@@ -18,7 +18,9 @@ export type Config = {
   levelNames: [string, string, string];
   strategies: string[];
   contacts: string[];
+  diaryMorningOn: boolean;
   diaryMorning: string;
+  diaryEveningOn: boolean;
   diaryEvening: string;
   quietStart: string;
   quietEnd: string;
@@ -26,12 +28,15 @@ export type Config = {
   maxPerDay: number;
   channel: Channel;
   sound: boolean;
+  /** Qual som avisa. Só vale com `sound` ligado. */
+  soundName: string;
   vibration: boolean;
   supporter: string;
 };
 
 export const FIXED_STATES = ['Neutro', 'Preciso de pausa', 'Prefiro não responder'] as const;
 export const NEEDS_SUPPORT = 'Preciso de pausa';
+export const SOUNDS = ['Sino suave', 'Gota de água', 'Toque curto', 'Tom grave'] as const;
 
 export const defaultConfig: Config = {
   setupDone: false,
@@ -44,7 +49,9 @@ export const defaultConfig: Config = {
   levelNames: ['Nível 1', 'Nível 2', 'Nível 3'],
   strategies: ['Fone com cancelamento de ruído', 'Ir para um lugar quieto'],
   contacts: [],
+  diaryMorningOn: true,
   diaryMorning: '08:00',
+  diaryEveningOn: true,
   diaryEvening: '21:00',
   quietStart: '22:00',
   quietEnd: '07:00',
@@ -52,6 +59,7 @@ export const defaultConfig: Config = {
   maxPerDay: 4,
   channel: 'ambos',
   sound: false,
+  soundName: 'Sino suave',
   vibration: false,
   supporter: '',
 };

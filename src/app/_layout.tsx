@@ -1,0 +1,45 @@
+import { AtkinsonHyperlegible_400Regular, AtkinsonHyperlegible_700Bold } from '@expo-google-fonts/atkinson-hyperlegible';
+import { Nunito_600SemiBold } from '@expo-google-fonts/nunito';
+import { useFonts } from 'expo-font';
+import { Stack } from 'expo-router';
+import { StatusBar } from 'expo-status-bar';
+import { StoreProvider, useStore } from '../store';
+import { type } from '../theme';
+
+function Navigator() {
+  const { colors, themeName } = useStore();
+  return (
+    <>
+      <StatusBar style={themeName === 'dark' ? 'light' : 'dark'} />
+      <Stack
+        screenOptions={{
+          animation: 'none',
+          headerStyle: { backgroundColor: colors.bg },
+          headerTintColor: colors.text,
+          headerTitleStyle: { fontFamily: type.h3.fontFamily, fontSize: type.h3.fontSize },
+          headerShadowVisible: false,
+          contentStyle: { backgroundColor: colors.bg },
+        }}
+      >
+        <Stack.Screen name="index" options={{ title: 'Início' }} />
+        <Stack.Screen name="setup" options={{ title: 'Configuração' }} />
+        <Stack.Screen name="checkin" options={{ title: 'Pergunta' }} />
+        <Stack.Screen name="diary" options={{ title: 'Diário' }} />
+        <Stack.Screen name="episode" options={{ title: 'Registrar episódio' }} />
+        <Stack.Screen name="retro" options={{ title: 'Retrospectiva' }} />
+        <Stack.Screen name="history" options={{ title: 'Histórico' }} />
+        <Stack.Screen name="watch" options={{ title: 'Relógio (simulação)' }} />
+      </Stack>
+    </>
+  );
+}
+
+export default function RootLayout() {
+  const [loaded] = useFonts({ AtkinsonHyperlegible_400Regular, AtkinsonHyperlegible_700Bold, Nunito_600SemiBold });
+  if (!loaded) return null;
+  return (
+    <StoreProvider>
+      <Navigator />
+    </StoreProvider>
+  );
+}

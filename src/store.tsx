@@ -1,0 +1,162 @@
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useColorScheme } from 'react-native';
+import { getColors, type Colors, type ThemeName } from './theme';
+
+export type Channel = 'relogio' | 'celular' | 'ambos';
+
+export type Config = {
+  setupDone: boolean;
+  theme: 'system' | ThemeName;
+  reduceColor: boolean;
+  /** Estados escolhidos pela pessoa. "Neutro", "Preciso de pausa" e "Prefiro não responder" são fixos. */
+  states: string[];
+  episodeLabels: string[];
+  levelNames: [string, string, string];
+  strategies: string[];
+  contacts: string[];
+  diaryMorning: string;
+  diaryEvening: string;
+  quietStart: string;
+  quietEnd: string;
+  minIntervalMin: number;
+  maxPerDay: number;
+  channel: Channel;
+  sound: boolean;
+  vibration: boolean;
+  supporter: string;
+};
+
+export const FIXED_STATES = ['Neutro', 'Preciso de pausa', 'Prefiro não responder'] as const;
+export const NEEDS_SUPPORT = 'Preciso de pausa';
+
+export const defaultConfig: Config = {
+  setupDone: false,
+  theme: 'system',
+  reduceColor: false,
+  states: ['Calma', 'Cansaço', 'Sobrecarga'],
+  episodeLabels: ['Meltdown', 'Shutdown', 'Meltdown interno', 'Outro', 'Não sei'],
+  levelNames: ['Nível 1', 'Nível 2', 'Nível 3'],
+  strategies: ['Fone com cancelamento de ruído', 'Ir para um lugar quieto'],
+  contacts: [],
+  diaryMorning: '08:00',
+  diaryEvening: '21:00',
+  quietStart: '22:00',
+  quietEnd: '07:00',
+  minIntervalMin: 90,
+  maxPerDay: 4,
+  channel: 'ambos',
+  sound: false,
+  vibration: false,
+  supporter: '',
+};
+
+export type Trigger = 'pessoa' | 'temporal' | 'aleatorio' | 'demo';
+export type Prompt = { id: string; trigger: Trigger; sentAt: number; answeredAt?: number; answer?: string };
+
+export type EntryKind = 'momentanea' | 'diario-manha' | 'diario-noite' | 'episodio' | 'retrospectiva';
+export type Entry = {
+  id: string;
+  kind: EntryKind;
+  at: number;
+  by: 'pessoa' | 'apoiador';
+  data: Record<string, string | number>;
+  /** Versão da configuração vigente quando a resposta foi dada. */
+  configVersion: number;
+};
+
+type Data = {
+  /** Pseudônimo; o mesmo em todos os instrumentos e dispositivos. */
+  participantId: string;
+  config: Config;
+  configChanges: { at: number; keys: string[] }[];
+  prompts: Prompt[];
+  entries: Entry[];
+  paused: boolean;
+};
+
+const KEY = 'halo:v1';
+const newId = () => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 8)}`;
+const fresh = (): Data => ({
+  participantId: `P-${Math.random().toString(36).slice(2, 8).toUpperCase()}`,
+  config: defaultConfig,
+  configChanges: [],
+  prompts: [],
+  entries: [],
+  paused: false,
+});
+
+type Store = Data & {
+  colors: Colors;
+  themeName: ThemeName;
+  updateConfig: (patch: Partial<Config>) => void;
+  addPrompt: (trigger: Trigger) => void;
+  answerPrompt: (id: string, answer: string) => void;
+  addEntry: (kind: EntryKind, data: Entry['data'], by?: Entry['by']) => void;
+  setPaused: (paused: boolean) => void;
+  resetAll: () => void;
+};
+
+const Ctx = createContext<Store | null>(null);
+
+export function StoreProvider({ children }: { children: ReactNode }) {
+  const [data, setData] = useState<Data | null>(null);
+  const scheme = useColorScheme();
+
+  useEffect(() => {
+    AsyncStorage.getItem(KEY)
+      .then((raw) => {
+        if (!raw) return setData(fresh());
+        const saved = JSON.parse(raw) as Data;
+        setData({ ...saved, config: { ...defaultConfig, ...saved.config } });
+      })
+      .catch(() => setData(fresh()));
+  }, []);
+
+  useEffect(() => {
+    if (data) AsyncStorage.setItem(KEY, JSON.stringify(data)).catch(() => {});
+  }, [data]);
+
+  const update = useCallback((fn: (d: Data) => Data) => setData((d) => (d ? fn(d) : d)), []);
+
+  const store = useMemo<Store | null>(() => {
+    if (!data) return null;
+    const themeName: ThemeName = data.config.theme === 'system' ? (scheme === 'dark' ? 'dark' : 'light') : data.config.theme;
+    return {
+      ...data,
+      themeName,
+      colors: getColors(themeName, data.config.reduceColor),
+      updateConfig: (patch) =>
+        update((d) => ({
+          ...d,
+          config: { ...d.config, ...patch },
+          configChanges: [...d.configChanges, { at: Date.now(), keys: Object.keys(patch) }],
+        })),
+      addPrompt: (trigger) =>
+        update((d) => ({ ...d, prompts: [...d.prompts, { id: newId(), trigger, sentAt: Date.now() }] })),
+      answerPrompt: (id, answer) =>
+        update((d) => ({
+          ...d,
+          prompts: d.prompts.map((p) => (p.id === id ? { ...p, answer, answeredAt: Date.now() } : p)),
+        })),
+      addEntry: (kind, entryData, by = 'pessoa') =>
+        update((d) => ({
+          ...d,
+          entries: [
+            ...d.entries,
+            { id: newId(), kind, at: Date.now(), by, data: entryData, configVersion: d.configChanges.length },
+          ],
+        })),
+      setPaused: (paused) => update((d) => ({ ...d, paused })),
+      resetAll: () => setData(fresh()),
+    };
+  }, [data, scheme, update]);
+
+  return store ? <Ctx.Provider value={store}>{children}</Ctx.Provider> : null;
+}
+
+export function useStore(): Store {
+  const s = useContext(Ctx);
+  if (!s) throw new Error('useStore fora do StoreProvider');
+  return s;
+}

@@ -1,0 +1,105 @@
+import { useState } from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Halo } from '../components/Halo';
+import { Button, Card, Screen, T } from '../components/ui';
+import { alertBorderWidth } from '../logic';
+import { NEEDS_SUPPORT, useStore } from '../store';
+import { getColors, MIN_TOUCH, type, type Level } from '../theme';
+
+const FACE = 300;
+
+/** Simulação do relógio: sempre fundo musgo, poucas palavras, texto de 14 ou mais. */
+export default function Watch() {
+  const { config, addEntry } = useStore();
+  const c = getColors('dark', config.reduceColor);
+  const [view, setView] = useState<'pergunta' | 'registrado'>('pergunta');
+  const [level, setLevel] = useState<Level | null>(null);
+
+  const answer = (state: string) => {
+    addEntry('momentanea', { estado: state, gatilho: 'pessoa', dispositivo: 'relogio' });
+    setView('registrado');
+  };
+
+  const WatchButton = ({ label, onPress }: { label: string; onPress: () => void }) => (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={[styles.wbtn, { backgroundColor: c.surface, borderColor: c.borderInput }]}
+    >
+      <Text style={[type.caption, { color: c.text, fontFamily: type.bodyBold.fontFamily }]}>{label}</Text>
+    </Pressable>
+  );
+
+  const alert = level ? c.alert[level] : null;
+
+  return (
+    <Screen>
+      <View style={[styles.face, { backgroundColor: c.bg, borderColor: c.brandWeak }]}>
+        {alert && level ? (
+          <View style={[styles.walert, { backgroundColor: alert.bg, borderColor: alert.text, borderWidth: alertBorderWidth(level, config.reduceColor) }]}>
+            <Text style={[type.caption, { color: alert.text, fontFamily: type.bodyBold.fontFamily }]}>
+              {['●', '▲', '■'][level - 1]} {config.levelNames[level - 1]}
+            </Text>
+          </View>
+        ) : (
+          <Halo size={28} onDark />
+        )}
+        {view === 'pergunta' ? (
+          <>
+            <Text style={[type.caption, styles.center, { color: c.text }]}>Como você está?</Text>
+            <WatchButton label={config.states[0] ?? 'Neutro'} onPress={() => answer(config.states[0] ?? 'Neutro')} />
+            <WatchButton label={NEEDS_SUPPORT} onPress={() => answer(NEEDS_SUPPORT)} />
+            <WatchButton label="Agora não" onPress={() => setView('registrado')} />
+          </>
+        ) : (
+          <>
+            <Text style={[type.caption, styles.center, { color: c.text }]}>Registrado.</Text>
+            <WatchButton label="Nova resposta" onPress={() => setView('pergunta')} />
+          </>
+        )}
+      </View>
+
+      <Card>
+        <T variant="h3">Sobre esta tela</T>
+        <T muted>
+          Simulação do relógio dentro do celular. A versão para relógio de verdade fica para a próxima etapa.
+        </T>
+        <T variant="bodyBold">Ver alerta no relógio</T>
+        {([1, 2, 3] as const).map((l) => (
+          <Button
+            key={l}
+            label={config.levelNames[l - 1]}
+            variant="secondary"
+            selected={level === l}
+            onPress={() => setLevel(level === l ? null : l)}
+          />
+        ))}
+      </Card>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  face: {
+    width: FACE,
+    height: FACE,
+    borderRadius: FACE / 2,
+    borderWidth: 6,
+    alignSelf: 'center',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 6,
+    padding: 30,
+  },
+  center: { textAlign: 'center' },
+  wbtn: {
+    minHeight: MIN_TOUCH,
+    minWidth: 150,
+    borderRadius: MIN_TOUCH / 2,
+    borderWidth: 1.5,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 12,
+  },
+  walert: { borderRadius: 8, paddingHorizontal: 8, paddingVertical: 2 },
+});

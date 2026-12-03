@@ -1,0 +1,110 @@
+import { Redirect, router } from 'expo-router';
+import { useState } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { AlertBanner } from '../components/AlertBanner';
+import { Halo } from '../components/Halo';
+import { SupportCard } from '../components/SupportCard';
+import { Button, Card, Screen, T } from '../components/ui';
+import { canAsk, delayMinutes } from '../logic';
+import { useStore } from '../store';
+import type { Level } from '../theme';
+
+const DEMO_MESSAGES: Record<Level, string> = {
+  1: 'Você tem uma pergunta para responder quando quiser.',
+  2: 'Talvez seja bom fazer uma pausa. Você decide.',
+  3: 'Suas estratégias e seus contatos estão logo abaixo.',
+};
+
+export default function Home() {
+  const { config, prompts, paused, setPaused, addPrompt } = useStore();
+  const [demoLevel, setDemoLevel] = useState<Level | null>(null);
+  const [demoInfo, setDemoInfo] = useState('');
+
+  if (!config.setupDone) return <Redirect href="/setup" />;
+
+  const pending = prompts.filter((p) => !p.answeredAt);
+  const oldest = pending[0];
+
+  const simulate = () => {
+    const d = canAsk(new Date(), { paused, ...config }, prompts.map((p) => p.sentAt));
+    if (d.ok) {
+      addPrompt('demo');
+      setDemoInfo('Pergunta criada. Ela fica pendente até você responder.');
+    } else {
+      setDemoInfo(`Pergunta não enviada: ${d.reason}`);
+    }
+  };
+
+  const alert = demoLevel ? (
+    <AlertBanner level={demoLevel} message={DEMO_MESSAGES[demoLevel]} />
+  ) : oldest && !paused ? (
+    <AlertBanner level={1} message={`${pending.length} pergunta(s) pendente(s). Responda quando quiser.`} />
+  ) : undefined;
+
+  return (
+    <Screen alert={alert}>
+      <View style={styles.brand}>
+        <Halo size={40} />
+        <T variant="wordmark">Halo</T>
+        <T variant="caption" muted>(nome provisório)</T>
+      </View>
+
+      {demoLevel === 3 && <SupportCard />}
+
+      <Card>
+        <T variant="h2">{paused ? 'Perguntas em pausa' : 'Perguntas ativas'}</T>
+        <T muted>
+          {paused
+            ? 'Nenhuma pergunta será enviada até você retomar.'
+            : 'Você pode pausar a qualquer momento, sem precisar explicar.'}
+        </T>
+        <Button
+          label={paused ? 'Retomar perguntas' : 'Pausar todas as perguntas'}
+          variant="secondary"
+          onPress={() => setPaused(!paused)}
+        />
+      </Card>
+
+      <Button label="Registrar episódio" onPress={() => router.push('/episode')} />
+
+      {oldest && (
+        <Button
+          label={`Responder pergunta pendente (atrasada ${delayMinutes(oldest.sentAt, undefined)} min)`}
+          onPress={() => router.push({ pathname: '/checkin', params: { promptId: oldest.id } })}
+        />
+      )}
+      <Button label="Como estou agora" variant="secondary" onPress={() => router.push('/checkin')} />
+      <Button label="Diário da manhã" variant="secondary" onPress={() => router.push({ pathname: '/diary', params: { turno: 'manha' } })} />
+      <Button label="Diário da noite" variant="secondary" onPress={() => router.push({ pathname: '/diary', params: { turno: 'noite' } })} />
+      <Button label="Retrospectiva de um episódio" variant="secondary" onPress={() => router.push('/retro')} />
+      <Button label="Histórico e ajustes" variant="secondary" onPress={() => router.push('/history')} />
+      <Button label="Ver no relógio (simulação)" variant="secondary" onPress={() => router.push('/watch')} />
+
+      <Card>
+        <T variant="h3">Demonstração</T>
+        <T variant="caption" muted>
+          Só para apresentar o protótipo. Nenhum sinal do corpo é coletado.
+        </T>
+        <Button label="Simular pergunta" variant="secondary" onPress={simulate} />
+        {demoInfo !== '' && <T>{demoInfo}</T>}
+        <T variant="bodyBold">Ver alerta</T>
+        <View style={styles.row}>
+          {([1, 2, 3] as const).map((l) => (
+            <Button
+              key={l}
+              label={config.levelNames[l - 1]}
+              variant="secondary"
+              selected={demoLevel === l}
+              onPress={() => setDemoLevel(demoLevel === l ? null : l)}
+            />
+          ))}
+        </View>
+      </Card>
+    </Screen>
+  );
+}
+
+const styles = StyleSheet.create({
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+});

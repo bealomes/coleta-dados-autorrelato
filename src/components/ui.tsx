@@ -1,0 +1,199 @@
+import { useState, type ReactNode } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextStyle } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useStore } from '../store';
+import { MAX_TEXT_WIDTH, MIN_TOUCH, type } from '../theme';
+
+export function T({
+  variant = 'body',
+  muted,
+  color,
+  children,
+  style,
+}: {
+  variant?: keyof typeof type;
+  muted?: boolean;
+  color?: string;
+  children: ReactNode;
+  style?: TextStyle;
+}) {
+  const { colors } = useStore();
+  const role = variant === 'h1' || variant === 'h2' || variant === 'h3' ? 'header' : undefined;
+  return (
+    <Text accessibilityRole={role} style={[type[variant], { color: color ?? (muted ? colors.textMuted : colors.text) }, style]}>
+      {children}
+    </Text>
+  );
+}
+
+/** Botão com alvo mínimo de 44 px e contorno de foco de 2 px. */
+export function Button({
+  label,
+  onPress,
+  variant = 'primary',
+  selected,
+  hint,
+}: {
+  label: string;
+  onPress: () => void;
+  variant?: 'primary' | 'secondary';
+  selected?: boolean;
+  hint?: string;
+}) {
+  const { colors } = useStore();
+  const [focused, setFocused] = useState(false);
+  const primary = variant === 'primary';
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityState={selected === undefined ? undefined : { selected }}
+      accessibilityHint={hint}
+      onPress={onPress}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
+      style={({ pressed }) => [
+        styles.button,
+        {
+          backgroundColor: primary ? colors.primary : colors.surface,
+          borderColor: primary ? colors.primary : colors.borderInput,
+          borderWidth: selected ? 3 : 1.5,
+          opacity: pressed ? 0.85 : 1,
+          outlineColor: colors.focus,
+          outlineStyle: 'solid',
+          outlineWidth: focused ? 2 : 0,
+          outlineOffset: 2,
+        },
+      ]}
+    >
+      <Text style={[type.bodyBold, { color: primary ? colors.onPrimary : colors.text }]}>
+        {selected ? `✓ ${label}` : label}
+      </Text>
+    </Pressable>
+  );
+}
+
+/** Lista de opções de um toque. A seleção aparece com marca e borda, não só com cor. */
+export function ChoiceList({
+  options,
+  value,
+  onChange,
+}: {
+  options: readonly string[];
+  value?: string;
+  onChange: (v: string) => void;
+}) {
+  return (
+    <View accessibilityRole="radiogroup" style={styles.choices}>
+      {options.map((o) => (
+        <Button key={o} label={o} variant="secondary" selected={value === o} onPress={() => onChange(o)} />
+      ))}
+    </View>
+  );
+}
+
+/** Escala visual de 0 a 3, respondida com um toque. */
+export function Scale({ label, value, onChange }: { label: string; value?: number; onChange: (v: number) => void }) {
+  const names = ['Nada', 'Pouco', 'Médio', 'Muito'];
+  return (
+    <View style={styles.field}>
+      <T variant="bodyBold">{label}</T>
+      <View style={styles.row}>
+        {names.map((n, i) => (
+          <Button key={n} label={n} variant="secondary" selected={value === i} onPress={() => onChange(i)} />
+        ))}
+      </View>
+    </View>
+  );
+}
+
+export function Field({
+  label,
+  value,
+  onChangeText,
+  hint,
+  error,
+  multiline,
+}: {
+  label: string;
+  value: string;
+  onChangeText: (v: string) => void;
+  hint?: string;
+  error?: string;
+  multiline?: boolean;
+}) {
+  const { colors } = useStore();
+  const [focused, setFocused] = useState(false);
+  const err = colors.alert[3];
+  return (
+    <View style={styles.field}>
+      <T variant="bodyBold">{label}</T>
+      {hint && <T variant="caption" muted>{hint}</T>}
+      <TextInput
+        accessibilityLabel={label}
+        value={value}
+        onChangeText={onChangeText}
+        multiline={multiline}
+        onFocus={() => setFocused(true)}
+        onBlur={() => setFocused(false)}
+        placeholderTextColor={colors.textMuted}
+        style={[
+          type.body,
+          styles.input,
+          {
+            color: colors.text,
+            backgroundColor: colors.bg,
+            borderColor: error ? err.text : colors.borderInput,
+            outlineColor: colors.focus,
+            outlineStyle: 'solid',
+            outlineWidth: focused ? 2 : 0,
+          },
+          multiline && { minHeight: 96, textAlignVertical: 'top' },
+        ]}
+      />
+      {error && (
+        <View style={[styles.error, { backgroundColor: err.bg, borderColor: err.text }]}>
+          <T variant="caption" color={err.text}>■ {error}</T>
+        </View>
+      )}
+    </View>
+  );
+}
+
+export function Card({ children }: { children: ReactNode }) {
+  const { colors } = useStore();
+  return <View style={[styles.card, { backgroundColor: colors.surface }]}>{children}</View>;
+}
+
+/** Tela padrão: área de alerta fixa no topo, conteúdo rolável, largura de leitura limitada. */
+export function Screen({ children, alert }: { children: ReactNode; alert?: ReactNode }) {
+  const { colors } = useStore();
+  return (
+    <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.flex, { backgroundColor: colors.bg }]}>
+      {alert && <View style={styles.alertSlot}>{alert}</View>}
+      <ScrollView contentContainerStyle={styles.content}>
+        <View style={styles.inner}>{children}</View>
+      </ScrollView>
+    </SafeAreaView>
+  );
+}
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  alertSlot: { paddingHorizontal: 16, paddingTop: 12, width: '100%', maxWidth: MAX_TEXT_WIDTH + 32, alignSelf: 'center' },
+  content: { padding: 16, paddingBottom: 48 },
+  inner: { width: '100%', maxWidth: MAX_TEXT_WIDTH, alignSelf: 'center', gap: 16 },
+  button: {
+    minHeight: MIN_TOUCH,
+    minWidth: MIN_TOUCH,
+    paddingHorizontal: 16,
+    paddingVertical: 10,
+    borderRadius: 8,
+    justifyContent: 'center',
+  },
+  choices: { gap: 8 },
+  row: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  field: { gap: 6 },
+  input: { minHeight: MIN_TOUCH, borderWidth: 1.5, borderRadius: 8, paddingHorizontal: 12, paddingVertical: 8 },
+  error: { borderWidth: 1.5, borderRadius: 6, padding: 8 },
+  card: { borderRadius: 12, padding: 16, gap: 12 },
+});

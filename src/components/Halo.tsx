@@ -8,7 +8,7 @@ const TREMOR =
 /** Símbolo Halo estático (docs/design-spec.md, seção 3). Marca do app, nunca rótulo de estado. */
 export function Halo({ size = 48, onDark }: { size?: number; onDark?: boolean }) {
   const { colors, config } = useStore();
-  const { brand, ringInner: inner, accent } = onDark ? getColors('dark', config.reduceColor) : colors;
+  const { brand, ringInner: inner, accent } = onDark ? getColors('dark', config.reduceColor, config.palette) : colors;
   return (
     <Svg width={Math.max(size, 24)} height={Math.max(size, 24)} viewBox="10 10 100 100" accessibilityLabel="Símbolo Halo">
       <Circle cx={60} cy={60} r={46} fill="none" stroke={brand} strokeWidth={3.5} strokeDasharray="0.1 7.126" strokeLinecap="round" />

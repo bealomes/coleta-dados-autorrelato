@@ -66,3 +66,27 @@ decisão.
   React, testadas com `bun test`. O teto do limite diário (8) e o piso do intervalo (30 min) são
   provisórios e ficam em `src/app/setup.tsx` até o survey definir os valores.
 - **Local:** commit inicial; `src/logic.ts`, `src/logic.test.ts`.
+
+## ADR-007: paletas prontas com contraste testado, em vez de cor livre
+
+- **Data:** 2026-12-03
+- **Contexto:** a pessoa pediu mais personalização de cor. A especificação exige contraste de
+  4,5:1 para texto e 3:1 para componentes, e a cor livre permitiria quebrar isso sem aviso.
+- **Decisão:** 5 paletas (sálvia, azul acinzentado, lavanda, argila, grafite), cada uma com
+  versão clara e escura, que mudam fundo, cartões, texto, cor principal e anéis do Halo. Alertas
+  e âmbar ficam iguais em todas, para o nível ter o mesmo significado em qualquer paleta. A
+  paleta é independente do tema (claro, escuro, sistema) e do modo "reduzir cor".
+- **Consequências:** `src/theme.test.ts` calcula o contraste WCAG de cada paleta e tema e falha se
+  algum par ficar abaixo da meta. Paleta nova só entra se passar. Os tons continuam sem validação
+  com adultos autistas (Estudo 4).
+- **Local:** `src/theme.ts`, `src/theme.test.ts`, `src/components/PresetPicker.tsx`.
+
+## ADR-008: nome opcional e botão "Ajustes" fixo no cabeçalho
+
+- **Contexto:** a pessoa pediu proximidade (nome) e acesso permanente para editar o que respondeu
+  na configuração inicial.
+- **Decisão:** campo "Como você quer ser chamada(o)?" no início da configuração (opcional, só no
+  aparelho), usado na saudação do Início. O botão "Ajustes" fica em `headerRight` de todas as
+  telas (mesmo lugar sempre, com texto e alvo de 44 px) e abre a mesma tela da configuração
+  inicial, já preenchida. Aparência muda na hora; o resto vale ao salvar.
+- **Local:** `src/components/SettingsButton.tsx`, `src/app/_layout.tsx`, `src/app/setup.tsx`.

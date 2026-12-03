@@ -42,7 +42,7 @@ compatível com o SDK.
 ```
 src/app/          telas (expo-router; cada arquivo é uma rota)
 src/components/   Halo (símbolo), AlertBanner (3 níveis), SupportCard, ui (T, Button, ChoiceList, Scale, Field, Card, Screen)
-src/theme.ts      tokens de cor (claro, escuro, reduzir cor) e escala tipográfica
+src/theme.ts      paletas (claro, escuro, reduzir cor) e escala tipográfica
 src/store.tsx     estado do app + AsyncStorage
 src/logic.ts      regras puras: silêncio, atraso, limite e intervalo de perguntas (testadas em logic.test.ts)
 assets/brand/     SVGs quadrados de origem dos ícones das lojas
@@ -55,7 +55,10 @@ logo/             símbolo Halo original
 Resumo de [`docs/design-spec.md`](docs/design-spec.md) e do Quadro de regras de segurança do
 Cap. 7:
 
-- Tema claro, escuro ou do sistema, mais "reduzir cor", trocáveis a qualquer momento.
+- Tema claro, escuro ou do sistema, mais "reduzir cor" e 5 paletas de cores prontas (com contraste
+  testado em `src/theme.test.ts`), trocáveis a qualquer momento.
+- Nome opcional na configuração, usado na saudação. O botão "Ajustes" fica no cabeçalho de todas
+  as telas e reabre a configuração para editar o que foi respondido.
 - Nenhuma animação de navegação, som ou vibração; o símbolo é estático.
 - Alertas numa área fixa no topo, sempre com borda, ícone de forma diferente (círculo,
   triângulo, quadrado) e rótulo editável. Erros de formulário usam o estilo do Nível 3.

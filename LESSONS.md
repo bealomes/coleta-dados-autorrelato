@@ -49,3 +49,18 @@ Cada lição traz a evidência, o local (commit e código) e o que foi feito.
 - **Local:** `src/components/ui.tsx` (`Button`).
 - **Solução:** nenhuma mudança no código. Para testar o contorno de foco, use a janela ativa ou
   um teste manual com teclado.
+
+## L-007: reload do Metro entre duas edições mostra erro que não existe mais
+
+- **Evidência:** log do servidor com `ReferenceError: SettingsButton is not defined` logo após
+  usar o componente no `_layout.tsx` e antes de adicionar o `import`.
+- **Local:** `src/app/_layout.tsx`.
+- **Solução:** adicionar o `import` e conferir com `bun run typecheck` antes de olhar o log. O
+  erro sumiu sozinho no reload seguinte.
+
+## L-008: captura de tela logo após uma ação pode mostrar o estado anterior
+
+- **Evidência:** após trocar de paleta, o campo de nome apareceu vazio na captura, mas
+  `document.querySelector('input').value` retornava "Bea" e uma segunda captura mostrou o texto.
+- **Local:** verificação manual no navegador.
+- **Solução:** confirmar o valor pelo DOM antes de concluir que há bug de estado.

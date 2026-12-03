@@ -11,7 +11,7 @@ const FACE = 300;
 /** Simulação do relógio: sempre fundo musgo, poucas palavras, texto de 14 ou mais. */
 export default function Watch() {
   const { config, addEntry } = useStore();
-  const c = getColors('dark', config.reduceColor);
+  const c = getColors('dark', config.reduceColor, config.palette);
   const [view, setView] = useState<'pergunta' | 'registrado'>('pergunta');
   const [level, setLevel] = useState<Level | null>(null);
 

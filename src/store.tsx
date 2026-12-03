@@ -1,12 +1,15 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
-import { getColors, type Colors, type ThemeName } from './theme';
+import { getColors, type Colors, type PresetId, type ThemeName } from './theme';
 
 export type Channel = 'relogio' | 'celular' | 'ambos';
 
 export type Config = {
   setupDone: boolean;
+  /** Como a pessoa quer ser chamada. Opcional. */
+  name: string;
+  palette: PresetId;
   theme: 'system' | ThemeName;
   reduceColor: boolean;
   /** Estados escolhidos pela pessoa. "Neutro", "Preciso de pausa" e "Prefiro não responder" são fixos. */
@@ -32,6 +35,8 @@ export const NEEDS_SUPPORT = 'Preciso de pausa';
 
 export const defaultConfig: Config = {
   setupDone: false,
+  name: '',
+  palette: 'salvia',
   theme: 'system',
   reduceColor: false,
   states: ['Calma', 'Cansaço', 'Sobrecarga'],
@@ -125,7 +130,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     return {
       ...data,
       themeName,
-      colors: getColors(themeName, data.config.reduceColor),
+      colors: getColors(themeName, data.config.reduceColor, data.config.palette),
       updateConfig: (patch) =>
         update((d) => ({
           ...d,

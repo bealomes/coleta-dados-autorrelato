@@ -141,6 +141,10 @@ Metas: texto com no mínimo 4,5:1; componentes e elementos gráficos com no mín
 
 Opção nas configurações, além dos temas claro e escuro. Remove o âmbar e os tons dos alertas e usa apenas tons da mesma família esverdeada (`--color-surface` e `--color-text-muted`) com ícones, rótulos e espessura de borda distinguindo os níveis. Deve ser possível ativá-lo em qualquer tema.
 
+### 4.5 Paletas alternativas (extensão do protótipo)
+
+O protótipo oferece, além da paleta sálvia desta especificação, azul acinzentado, lavanda, argila e grafite, cada uma em versão clara e escura. Seguem as mesmas regras (sem preto nem branco puros, baixa saturação) e o contraste é conferido por teste automático. Alertas e âmbar não mudam entre paletas. Tokens em `src/theme.ts`; decisão em `ADR.md` (ADR-007). Não foram validadas com adultos autistas.
+
 ## 5. Tipografia
 
 ### 5.1 Fontes

@@ -3,17 +3,20 @@ import { Nunito_600SemiBold } from '@expo-google-fonts/nunito';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { SettingsButton } from '../components/SettingsButton';
 import { StoreProvider, useStore } from '../store';
 import { type } from '../theme';
 
 function Navigator() {
-  const { colors, themeName } = useStore();
+  const { colors, themeName, config } = useStore();
   return (
     <>
       <StatusBar style={themeName === 'dark' ? 'light' : 'dark'} />
       <Stack
         screenOptions={{
           animation: 'none',
+          // Ajustes sempre à mão, menos na própria tela de ajustes.
+          headerRight: config.setupDone ? () => <SettingsButton /> : undefined,
           headerStyle: { backgroundColor: colors.bg },
           headerTintColor: colors.text,
           headerTitleStyle: { fontFamily: type.h3.fontFamily, fontSize: type.h3.fontSize },
@@ -22,7 +25,7 @@ function Navigator() {
         }}
       >
         <Stack.Screen name="index" options={{ title: 'Início' }} />
-        <Stack.Screen name="setup" options={{ title: 'Configuração' }} />
+        <Stack.Screen name="setup" options={{ title: config.setupDone ? 'Ajustes' : 'Configuração', headerRight: () => null }} />
         <Stack.Screen name="checkin" options={{ title: 'Pergunta' }} />
         <Stack.Screen name="diary" options={{ title: 'Diário' }} />
         <Stack.Screen name="episode" options={{ title: 'Registrar episódio' }} />

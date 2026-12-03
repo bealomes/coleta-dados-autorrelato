@@ -1,6 +1,9 @@
 import { router } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { StyleSheet, View } from 'react-native';
 import { AlertBanner } from '../components/AlertBanner';
+import { Halo } from '../components/Halo';
+import { PresetPicker } from '../components/PresetPicker';
 import { Button, Card, ChoiceList, Field, Screen, T } from '../components/ui';
 import { isValidTime } from '../logic';
 import { FIXED_STATES, useStore, type Channel, type Config } from '../store';
@@ -18,6 +21,7 @@ const nameOf = <V,>(m: Record<string, V>, v: V) => Object.keys(m).find((k) => m[
 export default function Setup() {
   const { config, updateConfig } = useStore();
   const [f, setF] = useState({
+    name: config.name,
     states: config.states.join(', '),
     episodeLabels: config.episodeLabels.join(', '),
     levelNames: config.levelNames.join(', '),
@@ -52,6 +56,7 @@ export default function Setup() {
 
     const patch: Partial<Config> = {
       setupDone: true,
+      name: f.name.trim(),
       states: list(f.states).filter((s) => !(FIXED_STATES as readonly string[]).includes(s)),
       episodeLabels: list(f.episodeLabels),
       levelNames: levels as Config['levelNames'],
@@ -80,11 +85,34 @@ export default function Setup() {
 
   return (
     <Screen alert={hasErrors ? <AlertBanner level={3} message="Alguns campos precisam de ajuste. Veja as mensagens abaixo." /> : undefined}>
-      <T variant="h1">{config.setupDone ? 'Ajustes' : 'Configuração inicial'}</T>
-      <T muted>Você pode mudar tudo isso depois. Cada mudança fica registrada.</T>
+      {!config.setupDone && (
+        <View style={styles.brand}>
+          <Halo size={48} />
+          <T variant="wordmark">Halo</T>
+        </View>
+      )}
+      <T variant="h1">{config.setupDone ? 'Ajustes' : 'Boas-vindas'}</T>
+      <T muted>
+        {config.setupDone
+          ? 'Aqui você muda tudo o que respondeu no início. Cada mudança fica registrada.'
+          : 'Vamos configurar o app do seu jeito. Você pode mudar tudo depois, no botão "Ajustes".'}
+      </T>
+
+      <Card>
+        <T variant="h2">Seu nome</T>
+        <Field
+          label="Como você quer ser chamada(o)?"
+          hint="Opcional. Aparece só no seu aparelho."
+          value={f.name}
+          onChangeText={set('name')}
+        />
+      </Card>
 
       <Card>
         <T variant="h2">Aparência</T>
+        <T variant="caption" muted>A aparência muda na hora. O resto só vale ao salvar.</T>
+        <T variant="bodyBold">Paleta de cores</T>
+        <PresetPicker />
         <T variant="bodyBold">Tema</T>
         <ChoiceList
           options={Object.keys(THEMES)}
@@ -143,3 +171,7 @@ export default function Setup() {
     </Screen>
   );
 }
+
+const styles = StyleSheet.create({
+  brand: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+});

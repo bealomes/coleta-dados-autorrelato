@@ -49,6 +49,8 @@ export default function Home() {
         <T variant="caption" muted>(nome provisório)</T>
       </View>
 
+      {config.name !== '' && <T variant="h1">Olá, {config.name}.</T>}
+
       {demoLevel === 3 && <SupportCard />}
 
       <Card>

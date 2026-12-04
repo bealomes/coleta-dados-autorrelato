@@ -19,9 +19,9 @@ export function T({
   style?: TextStyle;
 }) {
   const { colors } = useStore();
-  const role = variant === 'h1' || variant === 'h2' || variant === 'h3' ? 'header' : undefined;
+  const level = variant === 'h1' ? 1 : variant === 'h2' ? 2 : variant === 'h3' ? 3 : undefined;
   return (
-    <Text accessibilityRole={role} style={[type[variant], { color: color ?? (muted ? colors.textMuted : colors.text) }, style]}>
+    <Text role={level ? 'heading' : undefined} aria-level={level} style={[type[variant], { color: color ?? (muted ? colors.textMuted : colors.text) }, style]}>
       {children}
     </Text>
   );

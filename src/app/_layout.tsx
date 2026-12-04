@@ -3,7 +3,7 @@ import { Nunito_600SemiBold } from '@expo-google-fonts/nunito';
 import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import { SettingsButton } from '../components/SettingsButton';
+import { HeaderActions } from '../components/SettingsButton';
 import { useScheduler } from '../scheduler';
 import { StoreProvider, useStore } from '../store';
 import { type } from '../theme';
@@ -17,8 +17,8 @@ function Navigator() {
       <Stack
         screenOptions={{
           animation: 'none',
-          // Ajustes sempre à mão, menos na própria tela de ajustes.
-          headerRight: config.setupDone ? () => <SettingsButton /> : undefined,
+          // Episódio e Ajustes sempre à mão, menos na própria tela de ajustes.
+          headerRight: config.setupDone ? () => <HeaderActions /> : undefined,
           headerStyle: { backgroundColor: colors.bg },
           headerTintColor: colors.text,
           headerTitleStyle: { fontFamily: type.h3.fontFamily, fontSize: type.h3.fontSize },

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Halo } from '../components/Halo';
 import { Button, Card, Screen, T } from '../components/ui';
-import { alertBorderWidth } from '../logic';
+import { alertBorderWidth, withIcon } from '../logic';
 import { NEEDS_SUPPORT, useStore } from '../store';
 import { getColors, MIN_TOUCH, type, type Level } from '../theme';
 
@@ -10,13 +10,18 @@ const FACE = 300;
 
 /** Simulação do relógio: sempre fundo musgo, poucas palavras, texto de 14 ou mais. */
 export default function Watch() {
-  const { config, addEntry } = useStore();
+  const { config, paused, setPaused, addEntry } = useStore();
   const c = getColors('dark', config.reduceColor, config.palette);
-  const [view, setView] = useState<'pergunta' | 'registrado'>('pergunta');
+  const [view, setView] = useState<'menu' | 'pergunta' | 'episodio' | 'registrado'>('menu');
   const [level, setLevel] = useState<Level | null>(null);
 
   const answer = (state: string) => {
     addEntry('momentanea', { estado: state, gatilho: 'pessoa', dispositivo: 'relogio' });
+    setView('registrado');
+  };
+
+  const logEpisode = (nome: string) => {
+    addEntry('episodio', { nome, quando: 'Agora', dispositivo: 'relogio' });
     setView('registrado');
   };
 
@@ -42,19 +47,37 @@ export default function Watch() {
             </Text>
           </View>
         ) : (
-          <Halo size={28} onDark />
+          <Halo size={32} onDark />
         )}
-        {view === 'pergunta' ? (
+        {view === 'menu' && (
+          <>
+            {paused && <Text style={[type.caption, styles.center, { color: c.text }]}>Perguntas em pausa</Text>}
+            <WatchButton label="Como estou" onPress={() => setView('pergunta')} />
+            <WatchButton label="Episódio" onPress={() => setView('episodio')} />
+            <WatchButton label={paused ? 'Retomar' : 'Pausar'} onPress={() => setPaused(!paused)} />
+          </>
+        )}
+        {view === 'pergunta' && (
           <>
             <Text style={[type.caption, styles.center, { color: c.text }]}>Como você está?</Text>
-            <WatchButton label={config.states[0] ?? 'Neutro'} onPress={() => answer(config.states[0] ?? 'Neutro')} />
+            <WatchButton label={withIcon(config.states[0] ?? 'Neutro', config.stateIcons)} onPress={() => answer(config.states[0] ?? 'Neutro')} />
             <WatchButton label={NEEDS_SUPPORT} onPress={() => answer(NEEDS_SUPPORT)} />
-            <WatchButton label="Agora não" onPress={() => setView('registrado')} />
+            <WatchButton label="Agora não" onPress={() => setView('menu')} />
           </>
-        ) : (
+        )}
+        {view === 'episodio' && (
+          <>
+            <Text style={[type.caption, styles.center, { color: c.text }]}>Que nome?</Text>
+            {config.episodeLabels.slice(0, 2).map((n) => (
+              <WatchButton key={n} label={n} onPress={() => logEpisode(n)} />
+            ))}
+            <WatchButton label="Voltar" onPress={() => setView('menu')} />
+          </>
+        )}
+        {view === 'registrado' && (
           <>
             <Text style={[type.caption, styles.center, { color: c.text }]}>Registrado.</Text>
-            <WatchButton label="Nova resposta" onPress={() => setView('pergunta')} />
+            <WatchButton label="Início" onPress={() => setView('menu')} />
           </>
         )}
       </View>
@@ -89,7 +112,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: 6,
-    padding: 30,
+    padding: 24,
   },
   center: { textAlign: 'center' },
   wbtn: {

@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { alerts, presets, type ThemeName } from './theme';
+import { alerts, getColors, presets, type PresetId, type ThemeName } from './theme';
 
 // Contraste WCAG 2.x entre duas cores "#RRGGBB".
 const lum = (hex: string) => {
@@ -31,6 +31,14 @@ for (const [id, byTheme] of Object.entries(presets)) {
         for (const k of ['primary', 'borderInput', 'focus', 'brand', 'ringInner'] as const) {
           expect(ratio(c[k], c.bg)).toBeGreaterThanOrEqual(3);
         }
+      });
+      test('modo reduzir cor: alerta legível e com borda visível sobre a tela', () => {
+        const r = getColors(theme, true, id as PresetId);
+        for (const a of Object.values(r.alert)) {
+          expect(ratio(a.text, a.bg)).toBeGreaterThanOrEqual(4.5);
+          expect(ratio(a.text, r.bg)).toBeGreaterThanOrEqual(3);
+        }
+        expect(ratio(r.accent, r.bg)).toBeGreaterThanOrEqual(3);
       });
       test('alertas legíveis sobre a tela', () => {
         for (const a of Object.values(alerts[theme].alert)) {

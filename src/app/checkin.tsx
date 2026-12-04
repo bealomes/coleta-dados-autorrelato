@@ -1,11 +1,19 @@
 import { router, useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import Ionicons from '@expo/vector-icons/Ionicons';
+import { useState, type ComponentProps } from 'react';
 import { View } from 'react-native';
 import { SupportCard } from '../components/SupportCard';
+import { Tile, TileGrid } from '../components/Tile';
 import { Button, ChoiceList, Field, Scale, Screen, T } from '../components/ui';
-import { delayMinutes, withIcon } from '../logic';
+import { delayMinutes } from '../logic';
 import { FIXED_STATES, NEEDS_SUPPORT, useStore } from '../store';
 
+/** Ícone padrão dos estados fixos; os estados da pessoa usam o ícone escolhido nos Ajustes ou um círculo. */
+const STATE_DEFAULT_ICON: Record<string, ComponentProps<typeof Ionicons>['name']> = {
+  Neutro: 'remove-circle-outline',
+  'Preciso de pausa': 'pause-circle-outline',
+  'Prefiro não responder': 'chatbubble-outline',
+};
 const SENSES = ['Som', 'Luz', 'Toque', 'Cheiro', 'Movimento ao redor'] as const;
 const BASE = [
   { label: 'Sono', names: ['Ruim', 'Regular', 'Bom', 'Ótimo'] },
@@ -72,7 +80,6 @@ export default function Checkin() {
     <Screen>
       <T variant="h1">Como você está agora?</T>
       {prompt && <T variant="caption" muted>Pergunta enviada há {delayMinutes(prompt.sentAt, undefined)} min. Sem pressa.</T>}
-      <Button label="Agora não" variant="secondary" onPress={later} />
       <Button
         label={details ? 'Esconder detalhes' : 'Adicionar detalhes (opcional)'}
         variant="secondary"
@@ -100,10 +107,18 @@ export default function Checkin() {
         </>
       )}
       <T variant="h3">Toque em uma opção para registrar</T>
-      <ChoiceList
-        options={states.map((s) => withIcon(s, config.stateIcons))}
-        onChange={(v) => answer(states[states.map((s) => withIcon(s, config.stateIcons)).indexOf(v)])}
-      />
+      <TileGrid>
+        {states.map((st) => (
+          <Tile
+            key={st}
+            icon={STATE_DEFAULT_ICON[st] ?? 'ellipse-outline'}
+            glyph={config.stateIcons[st]}
+            label={st}
+            onPress={() => answer(st)}
+          />
+        ))}
+      </TileGrid>
+      <Tile wide icon="time-outline" label="Agora não" note="Sem problema, a pergunta continua pendente" onPress={later} />
     </Screen>
   );
 }

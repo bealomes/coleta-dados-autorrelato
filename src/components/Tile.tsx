@@ -7,7 +7,9 @@ import { MAX_TEXT_WIDTH, MIN_TOUCH, type } from '../theme';
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
 type Props = {
-  icon: IconName;
+  icon?: IconName;
+  /** Ícone em texto escolhido pela pessoa (ver `stateIcons`); vale no lugar de `icon`. */
+  glyph?: string;
   label: string;
   onPress: () => void;
   /** Linha pequena abaixo do nome, por exemplo "2 pendentes". */
@@ -18,7 +20,7 @@ type Props = {
 };
 
 /** Botão em bloco com ícone e nome sempre escritos; o ícone ajuda, nunca substitui o texto. */
-export function Tile({ icon, label, note, onPress, tone = 'default', wide }: Props) {
+export function Tile({ icon, glyph, label, note, onPress, tone = 'default', wide }: Props) {
   const { colors } = useStore();
   const { width } = useWindowDimensions();
   const [focused, setFocused] = useState(false);
@@ -51,7 +53,11 @@ export function Tile({ icon, label, note, onPress, tone = 'default', wide }: Pro
       ]}
     >
       <View style={[styles.iconBox, { backgroundColor: primary ? colors.onPrimary : colors.bg, borderColor: primary ? colors.onPrimary : colors.borderInput }]}>
-        <Ionicons name={icon} size={28} color={colors.primary} />
+        {glyph ? (
+          <Text style={[type.h2, { color: colors.primary }]}>{glyph}</Text>
+        ) : (
+          <Ionicons name={icon ?? 'ellipse-outline'} size={28} color={colors.primary} />
+        )}
       </View>
       <View style={wide ? styles.wideText : undefined}>
         <Text style={[type.bodyBold, { color: fg }, !wide && styles.center]}>{label}</Text>

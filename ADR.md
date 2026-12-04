@@ -198,4 +198,7 @@ decisão.
   visível, alvo muito maior que 44 px). Os glifos de texto dos estados e dos alertas (◆ ★ ● ▲ ■)
   não foram trocados; se algum aparelho mostrar quadrados vazios no lugar deles, trocar por
   ícones vetoriais. Ícones sem validação com adultos autistas (Estudo 4).
-- **Local:** `src/components/Tile.tsx`, `src/app/index.tsx`, `src/app/demo.tsx`.
+- **Extensão (mesmo dia):** a tela "Como você está agora?" usa os mesmos blocos para os estados e
+  para "Agora não". O ícone escolhido pela pessoa (`stateIcons`) vale no lugar do padrão (`glyph`).
+  Os detalhes opcionais continuam acima dos estados, porque tocar num estado já registra.
+- **Local:** `src/components/Tile.tsx`, `src/app/index.tsx`, `src/app/demo.tsx`, `src/app/checkin.tsx`.

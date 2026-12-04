@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { AlertBanner } from '../components/AlertBanner';
 import { Halo } from '../components/Halo';
+import { IconPicker } from '../components/IconPicker';
 import { PresetPicker } from '../components/PresetPicker';
 import { Button, Card, ChoiceList, Field, Screen, T, Toggle } from '../components/ui';
 import { isValidTime } from '../logic';
@@ -45,11 +46,13 @@ export default function Setup() {
     sound: config.sound,
     soundName: config.soundName,
     vibration: config.vibration,
+    stateIcons: config.stateIcons,
   });
   const [errors, setErrors] = useState<Partial<Record<keyof typeof f, string>>>({});
   const [saved, setSaved] = useState(false);
   const set = (k: keyof typeof f) => (v: string) => setF({ ...f, [k]: v });
 
+  const allStates = [...list(f.states), ...FIXED_STATES];
   const save = () => {
     const e: typeof errors = {};
     const timed = [
@@ -97,6 +100,7 @@ export default function Setup() {
       randomEnd: f.randomEnd,
       supporter: f.supporter.trim(),
       ...o,
+      stateIcons: Object.fromEntries(Object.entries(o.stateIcons).filter(([s]) => allStates.includes(s))),
     };
     updateConfig(patch);
     setSaved(true);
@@ -158,6 +162,18 @@ export default function Setup() {
           value={f.states}
           onChangeText={set('states')}
         />
+        <T variant="bodyBold">Ícone de cada estado (opcional)</T>
+        {allStates.map((s) => (
+          <IconPicker
+            key={s}
+            label={s}
+            value={o.stateIcons[s]}
+            onChange={(icon) => {
+              const { [s]: _old, ...rest } = o.stateIcons;
+              setO({ ...o, stateIcons: icon ? { ...rest, [s]: icon } : rest });
+            }}
+          />
+        ))}
         <Field label="Nomes para episódios" hint="Separe por vírgula." value={f.episodeLabels} onChangeText={set('episodeLabels')} error={errors.episodeLabels} />
         <Field label="Nomes dos três níveis de alerta" hint="Três nomes, separados por vírgula." value={f.levelNames} onChangeText={set('levelNames')} error={errors.levelNames} />
       </Card>

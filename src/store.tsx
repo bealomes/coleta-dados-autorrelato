@@ -39,12 +39,16 @@ export type Config = {
   soundName: string;
   vibration: boolean;
   supporter: string;
+  /** Ícone escolhido por estado. Opcional; o texto do estado sempre aparece. */
+  stateIcons: Record<string, string>;
   /** O apoiador autorizado pode ver os registros. Desligado por padrão. */
   supporterCanSee: boolean;
 };
 
 export const FIXED_STATES = ['Neutro', 'Preciso de pausa', 'Prefiro não responder'] as const;
 export const NEEDS_SUPPORT = 'Preciso de pausa';
+/** Formas diferentes dos símbolos de alerta (● ▲ ■), para não confundir estado com nível. */
+export const STATE_ICONS = ['◆', '★', '♥', '☾', '☀', '☁', '✿', '♪', '✦', '☺'] as const;
 export const SOUNDS = ['Sino suave', 'Gota de água', 'Toque curto', 'Tom grave'] as const;
 
 export const defaultConfig: Config = {
@@ -75,6 +79,7 @@ export const defaultConfig: Config = {
   soundName: 'Sino suave',
   vibration: false,
   supporter: '',
+  stateIcons: {},
   supporterCanSee: false,
 };
 

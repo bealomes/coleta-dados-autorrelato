@@ -1,11 +1,27 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
+import { View } from 'react-native';
 import { SupportCard } from '../components/SupportCard';
 import { Button, ChoiceList, Field, Scale, Screen, T } from '../components/ui';
-import { delayMinutes } from '../logic';
+import { delayMinutes, withIcon } from '../logic';
 import { FIXED_STATES, NEEDS_SUPPORT, useStore } from '../store';
 
 const SENSES = ['Som', 'Luz', 'Toque', 'Cheiro', 'Movimento ao redor'] as const;
+const BASE = [
+  { label: 'Sono', names: ['Ruim', 'Regular', 'Bom', 'Ótimo'] },
+  { label: 'Humor', names: ['Baixo', 'Mais ou menos', 'Bom', 'Ótimo'] },
+  { label: 'Cansaço' },
+  { label: 'Fome' },
+] as const;
+const YES_NO = ['Sim', 'Não'] as const;
+const PLACES = ['Em casa', 'No trabalho ou estudo', 'Na rua', 'Outro lugar'] as const;
+const COMPANY = ['Sozinha(o)', 'Com pessoas conhecidas', 'Com pessoas desconhecidas'] as const;
+const CONTEXT_CHOICES = [
+  { key: 'Mudança de rotina', options: YES_NO },
+  { key: 'Imprevisto', options: YES_NO },
+  { key: 'Lugar', options: PLACES },
+  { key: 'Companhia', options: COMPANY },
+] as const;
 
 /** Pergunta momentânea: um toque registra. Detalhes são opcionais e não há limite de tempo. */
 export default function Checkin() {
@@ -14,9 +30,13 @@ export default function Checkin() {
   const prompt = prompts.find((p) => p.id === promptId);
   const [details, setDetails] = useState(false);
   const [senses, setSenses] = useState<Record<string, number>>({});
+  const [base, setBase] = useState<Record<string, number>>({});
+  const [ctx, setCtx] = useState<Record<string, string>>({});
+  const [social, setSocial] = useState<number>();
   const [context, setContext] = useState('');
   const [answered, setAnswered] = useState<string | null>(null);
 
+  const states = [...config.states, ...FIXED_STATES];
   const answer = (state: string) => {
     if (prompt) answerPrompt(prompt.id, state);
     addEntry('momentanea', {
@@ -24,6 +44,9 @@ export default function Checkin() {
       gatilho: prompt?.trigger ?? 'pessoa',
       ...(prompt && { enviadaEm: prompt.sentAt, atrasoMin: delayMinutes(prompt.sentAt, undefined) }),
       ...senses,
+      ...base,
+      ...ctx,
+      ...(social !== undefined && { 'Demanda social': social }),
       ...(context.trim() && { contexto: context.trim() }),
     });
     setAnswered(state);
@@ -61,11 +84,26 @@ export default function Checkin() {
           {SENSES.map((s) => (
             <Scale key={s} label={s} value={senses[s]} onChange={(v) => setSenses({ ...senses, [s]: v })} />
           ))}
-          <Field label="Onde e com quem (opcional)" value={context} onChangeText={setContext} />
+          <T muted>Como está o corpo hoje?</T>
+          {BASE.map((b) => (
+            <Scale key={b.label} label={b.label} names={'names' in b ? b.names : undefined} value={base[b.label]} onChange={(v) => setBase({ ...base, [b.label]: v })} />
+          ))}
+          <T muted>O que está acontecendo ao redor?</T>
+          {CONTEXT_CHOICES.map((c) => (
+            <View key={c.key} style={{ gap: 6 }}>
+              <T variant="bodyBold">{c.key}</T>
+              <ChoiceList options={c.options} value={ctx[c.key]} onChange={(v) => setCtx({ ...ctx, [c.key]: v })} />
+            </View>
+          ))}
+          <Scale label="Demanda social" value={social} onChange={setSocial} />
+          <Field label="Mais alguma coisa sobre o contexto (opcional)" value={context} onChangeText={setContext} />
         </>
       )}
       <T variant="h3">Toque em uma opção para registrar</T>
-      <ChoiceList options={[...config.states, ...FIXED_STATES]} onChange={answer} />
+      <ChoiceList
+        options={states.map((s) => withIcon(s, config.stateIcons))}
+        onChange={(v) => answer(states[states.map((s) => withIcon(s, config.stateIcons)).indexOf(v)])}
+      />
     </Screen>
   );
 }

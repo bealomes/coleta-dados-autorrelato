@@ -32,6 +32,11 @@ export function alertBorderWidth(level: Level, reduceColor: boolean): number {
   return reduceColor ? [1.5, 2.5, 3.5][level - 1] : 1.5;
 }
 
+/** Estado com o ícone escolhido pela pessoa, se houver. O texto vem sempre junto. */
+export function withIcon(state: string, icons: Record<string, string>): string {
+  return icons[state] ? `${icons[state]} ${state}` : state;
+}
+
 export type ConfigChange = { key: string; from: unknown; to: unknown };
 
 /** Só o que mudou de fato; assim o log de configuração não enche de gravações iguais. */

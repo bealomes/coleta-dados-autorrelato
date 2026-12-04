@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import { StateChip } from './StateChip';
 import { useStore } from '../store';
 import { MAX_TEXT_WIDTH, MIN_TOUCH, type } from '../theme';
 
@@ -130,8 +131,17 @@ export function ChoiceList({
 }
 
 /** Escala visual de 0 a 3, respondida com um toque. */
-export function Scale({ label, value, onChange }: { label: string; value?: number; onChange: (v: number) => void }) {
-  const names = ['Nada', 'Pouco', 'Médio', 'Muito'];
+export function Scale({
+  label,
+  value,
+  onChange,
+  names = ['Nada', 'Pouco', 'Médio', 'Muito'],
+}: {
+  label: string;
+  value?: number;
+  onChange: (v: number) => void;
+  names?: readonly string[];
+}) {
   return (
     <View style={styles.field}>
       <T variant="bodyBold">{label}</T>
@@ -208,6 +218,7 @@ export function Screen({ children, alert }: { children: ReactNode; alert?: React
   return (
     <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.flex, { backgroundColor: colors.bg }]}>
       {alert && <View style={styles.alertSlot}>{alert}</View>}
+      <StateChip />
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.inner}>{children}</View>
       </ScrollView>

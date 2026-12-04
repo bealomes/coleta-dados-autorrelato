@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { AlertBanner } from '../components/AlertBanner';
 import { Halo } from '../components/Halo';
+import { ReviewCard } from '../components/ReviewCard';
 import { SupportCard } from '../components/SupportCard';
 import { Button, Card, Screen, T } from '../components/ui';
 import { canAsk, delayMinutes } from '../logic';
@@ -16,10 +17,11 @@ const DEMO_MESSAGES: Record<Level, string> = {
 };
 
 export default function Home() {
-  const { config, prompts, paused, setPaused, addPrompt } = useStore();
+  const { config, meta, prompts, paused, setPaused, addPrompt } = useStore();
   const [demoLevel, setDemoLevel] = useState<Level | null>(null);
   const [demoInfo, setDemoInfo] = useState('');
 
+  if (!meta.consent) return <Redirect href="/consent" />;
   if (!config.setupDone) return <Redirect href="/setup" />;
 
   const pending = prompts.filter((p) => !p.answeredAt);
@@ -51,6 +53,8 @@ export default function Home() {
       {config.name !== '' && <T variant="h1">Olá, {config.name}.</T>}
 
       {demoLevel === 3 && <SupportCard />}
+
+      <ReviewCard />
 
       <Card>
         <T variant="h2">{paused ? 'Perguntas em pausa' : 'Perguntas ativas'}</T>

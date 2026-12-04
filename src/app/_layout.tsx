@@ -31,6 +31,8 @@ function Navigator() {
         <Stack.Screen name="episode" options={{ title: 'Registrar episódio' }} />
         <Stack.Screen name="retro" options={{ title: 'Retrospectiva' }} />
         <Stack.Screen name="history" options={{ title: 'Histórico' }} />
+        <Stack.Screen name="consent" options={{ title: 'Consentimento' }} />
+        <Stack.Screen name="privacy" options={{ title: 'Privacidade' }} />
         <Stack.Screen name="watch" options={{ title: 'Relógio (simulação)' }} />
       </Stack>
     </>

@@ -1,6 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
+import { diffConfig, logPause, type ConfigChange, type Pause } from './logic';
 import { getColors, type Colors, type PresetId, type ThemeName } from './theme';
 
 export type Channel = 'relogio' | 'celular' | 'ambos';
@@ -32,6 +33,8 @@ export type Config = {
   soundName: string;
   vibration: boolean;
   supporter: string;
+  /** O apoiador autorizado pode ver os registros. Desligado por padrão. */
+  supporterCanSee: boolean;
 };
 
 export const FIXED_STATES = ['Neutro', 'Preciso de pausa', 'Prefiro não responder'] as const;
@@ -62,7 +65,10 @@ export const defaultConfig: Config = {
   soundName: 'Sino suave',
   vibration: false,
   supporter: '',
+  supporterCanSee: false,
 };
+
+export const CONSENT_VERSION = 'rascunho-2026-12';
 
 export type Trigger = 'pessoa' | 'temporal' | 'aleatorio' | 'demo';
 export type Prompt = { id: string; trigger: Trigger; sentAt: number; answeredAt?: number; answer?: string };
@@ -78,11 +84,23 @@ export type Entry = {
   configVersion: number;
 };
 
-type Data = {
+/** Eventos de ética e controle da pessoa; tudo aparece na exportação. */
+export type Meta = {
+  consent?: { acceptedAt: number; version: string };
+  exitRequestedAt?: number;
+  deletionRequestedAt?: number;
+  supporterTermAt?: number;
+  lastReviewAt?: number;
+  endOfStudy?: { load: number; at: number };
+};
+
+export type Data = {
   /** Pseudônimo; o mesmo em todos os instrumentos e dispositivos. */
   participantId: string;
   config: Config;
-  configChanges: { at: number; keys: string[] }[];
+  configChanges: { at: number; changes: ConfigChange[] }[];
+  pauses: Pause[];
+  meta: Meta;
   prompts: Prompt[];
   entries: Entry[];
   paused: boolean;
@@ -94,6 +112,8 @@ const fresh = (): Data => ({
   participantId: `P-${Math.random().toString(36).slice(2, 8).toUpperCase()}`,
   config: defaultConfig,
   configChanges: [],
+  pauses: [],
+  meta: {},
   prompts: [],
   entries: [],
   paused: false,
@@ -107,6 +127,7 @@ type Store = Data & {
   answerPrompt: (id: string, answer: string) => void;
   addEntry: (kind: EntryKind, data: Entry['data'], by?: Entry['by']) => void;
   setPaused: (paused: boolean) => void;
+  setMeta: (patch: Partial<Meta>) => void;
   resetAll: () => void;
 };
 
@@ -121,7 +142,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       .then((raw) => {
         if (!raw) return setData(fresh());
         const saved = JSON.parse(raw) as Data;
-        setData({ ...saved, config: { ...defaultConfig, ...saved.config } });
+        setData({
+          ...fresh(),
+          ...saved,
+          config: { ...defaultConfig, ...saved.config },
+          // Log antigo guardava só as chaves.
+          configChanges: saved.configChanges.map((c) => ({ at: c.at, changes: c.changes ?? [] })),
+        });
       })
       .catch(() => setData(fresh()));
   }, []);
@@ -140,11 +167,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       themeName,
       colors: getColors(themeName, data.config.reduceColor, data.config.palette),
       updateConfig: (patch) =>
-        update((d) => ({
-          ...d,
-          config: { ...d.config, ...patch },
-          configChanges: [...d.configChanges, { at: Date.now(), keys: Object.keys(patch) }],
-        })),
+        update((d) => {
+          const changes = diffConfig(d.config, patch);
+          if (changes.length === 0) return d;
+          return {
+            ...d,
+            config: { ...d.config, ...patch },
+            configChanges: [...d.configChanges, { at: Date.now(), changes }],
+          };
+        }),
       addPrompt: (trigger) =>
         update((d) => ({ ...d, prompts: [...d.prompts, { id: newId(), trigger, sentAt: Date.now() }] })),
       answerPrompt: (id, answer) =>
@@ -160,7 +191,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             { id: newId(), kind, at: Date.now(), by, data: entryData, configVersion: d.configChanges.length },
           ],
         })),
-      setPaused: (paused) => update((d) => ({ ...d, paused })),
+      setPaused: (paused) => update((d) => ({ ...d, paused, pauses: logPause(d.pauses, paused, Date.now()) })),
+      setMeta: (patch) => update((d) => ({ ...d, meta: { ...d.meta, ...patch } })),
       resetAll: () => setData(fresh()),
     };
   }, [data, scheme, update]);

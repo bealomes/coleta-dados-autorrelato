@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { alertBorderWidth, canAsk, delayMinutes, isQuiet, toMinutes, type AskRules } from './logic';
+import { alertBorderWidth, canAsk, delayMinutes, diffConfig, isQuiet, logPause, reviewDue, toMinutes, type AskRules } from './logic';
 
 const at = (h: number, m = 0) => new Date(2026, 11, 3, h, m);
 
@@ -51,5 +51,33 @@ describe('canAsk', () => {
   test('perguntas de ontem não contam no limite de hoje', () => {
     const yesterday = new Date(2026, 11, 2, 15).getTime();
     expect(canAsk(at(15), rules, [yesterday, yesterday]).ok).toBe(true);
+  });
+});
+
+describe('diffConfig', () => {
+  test('registra só o que mudou, com valor antigo e novo', () => {
+    const prev = { a: 1, b: ['x'], c: 'k' };
+    expect(diffConfig(prev, { a: 1, b: ['x', 'y'], c: 'k' })).toEqual([{ key: 'b', from: ['x'], to: ['x', 'y'] }]);
+    expect(diffConfig(prev, { a: 1 })).toEqual([]);
+  });
+});
+
+describe('logPause', () => {
+  test('abre ao pausar e fecha ao retomar', () => {
+    const open = logPause([], true, 10);
+    expect(open).toEqual([{ from: 10 }]);
+    expect(logPause(open, true, 11)).toEqual(open);
+    expect(logPause(open, false, 20)).toEqual([{ from: 10, to: 20 }]);
+    expect(logPause([], false, 20)).toEqual([]);
+  });
+});
+
+describe('reviewDue', () => {
+  const day = 86400000;
+  test('só pede revisão depois do prazo e nunca sem base', () => {
+    expect(reviewDue(undefined, undefined, 100 * day)).toBe(false);
+    expect(reviewDue(day, undefined, 10 * day)).toBe(false);
+    expect(reviewDue(day, undefined, 15 * day)).toBe(true);
+    expect(reviewDue(day, 14 * day, 15 * day)).toBe(false);
   });
 });

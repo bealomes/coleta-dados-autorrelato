@@ -32,6 +32,32 @@ export function alertBorderWidth(level: Level, reduceColor: boolean): number {
   return reduceColor ? [1.5, 2.5, 3.5][level - 1] : 1.5;
 }
 
+export type ConfigChange = { key: string; from: unknown; to: unknown };
+
+/** Só o que mudou de fato; assim o log de configuração não enche de gravações iguais. */
+export function diffConfig<T extends Record<string, unknown>>(prev: T, patch: Partial<T>): ConfigChange[] {
+  return Object.entries(patch)
+    .filter(([k, v]) => JSON.stringify(prev[k]) !== JSON.stringify(v))
+    .map(([key, to]) => ({ key, from: prev[key], to }));
+}
+
+export type Pause = { from: number; to?: number };
+
+/** Abre um período ao pausar e fecha o aberto ao retomar. */
+export function logPause(pauses: Pause[], paused: boolean, now: number): Pause[] {
+  const open = pauses.findIndex((p) => p.to === undefined);
+  if (paused) return open === -1 ? [...pauses, { from: now }] : pauses;
+  return pauses.map((p, i) => (i === open ? { ...p, to: now } : p));
+}
+
+export const REVIEW_DAYS = 14;
+
+/** Pede revisão dos ajustes se a última mudança ou conferência foi há `days` dias ou mais. */
+export function reviewDue(lastChange: number | undefined, lastReview: number | undefined, now = Date.now(), days = REVIEW_DAYS): boolean {
+  const base = Math.max(lastChange ?? 0, lastReview ?? 0);
+  return base > 0 && now - base >= days * 86400000;
+}
+
 export type AskRules = {
   paused: boolean;
   quietStart: string;

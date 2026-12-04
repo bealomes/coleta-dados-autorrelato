@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
-import { diffConfig, logPause, type ConfigChange, type Pause } from './logic';
+import { diffConfig, logPause, splitDue, type ConfigChange, type Pause, type Slot } from './logic';
 import { getColors, type Colors, type PresetId, type ThemeName } from './theme';
 
 export type Channel = 'relogio' | 'celular' | 'ambos';
@@ -27,6 +27,12 @@ export type Config = {
   quietEnd: string;
   minIntervalMin: number;
   maxPerDay: number;
+  /** Gatilho temporal: horários fixos "HH:MM". */
+  temporalTimes: string[];
+  /** Gatilho aleatório: quantas por dia, dentro da janela permitida. */
+  randomCount: number;
+  randomStart: string;
+  randomEnd: string;
   channel: Channel;
   sound: boolean;
   /** Qual som avisa. Só vale com `sound` ligado. */
@@ -60,6 +66,10 @@ export const defaultConfig: Config = {
   quietEnd: '07:00',
   minIntervalMin: 90,
   maxPerDay: 4,
+  temporalTimes: ['12:00', '18:00'],
+  randomCount: 2,
+  randomStart: '09:00',
+  randomEnd: '20:00',
   channel: 'ambos',
   sound: false,
   soundName: 'Sino suave',
@@ -101,6 +111,8 @@ export type Data = {
   configChanges: { at: number; changes: ConfigChange[] }[];
   pauses: Pause[];
   meta: Meta;
+  /** Perguntas planejadas; viram `prompts` quando chega a hora. `key` identifica as regras usadas. */
+  plan: { key: string; slots: Slot[] };
   prompts: Prompt[];
   entries: Entry[];
   paused: boolean;
@@ -114,6 +126,7 @@ const fresh = (): Data => ({
   configChanges: [],
   pauses: [],
   meta: {},
+  plan: { key: '', slots: [] },
   prompts: [],
   entries: [],
   paused: false,
@@ -128,6 +141,9 @@ type Store = Data & {
   addEntry: (kind: EntryKind, data: Entry['data'], by?: Entry['by']) => void;
   setPaused: (paused: boolean) => void;
   setMeta: (patch: Partial<Meta>) => void;
+  setPlan: (plan: Data['plan']) => void;
+  /** Transforma em pergunta o que já venceu no plano. O atraso conta desde a hora planejada. */
+  receiveSlots: (now: number) => void;
   resetAll: () => void;
 };
 
@@ -192,6 +208,14 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           ],
         })),
       setPaused: (paused) => update((d) => ({ ...d, paused, pauses: logPause(d.pauses, paused, Date.now()) })),
+      setPlan: (plan) => update((d) => ({ ...d, plan })),
+      receiveSlots: (now) =>
+        update((d) => {
+          const { due, rest } = splitDue(d.plan.slots, now);
+          if (due.length === 0) return d;
+          const prompts = due.map((s) => ({ id: newId(), trigger: s.trigger, sentAt: s.at }));
+          return { ...d, plan: { ...d.plan, slots: rest }, prompts: [...d.prompts, ...prompts] };
+        }),
       setMeta: (patch) => update((d) => ({ ...d, meta: { ...d.meta, ...patch } })),
       resetAll: () => setData(fresh()),
     };

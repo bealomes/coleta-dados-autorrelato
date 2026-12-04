@@ -4,11 +4,13 @@ import { useFonts } from 'expo-font';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import { SettingsButton } from '../components/SettingsButton';
+import { useScheduler } from '../scheduler';
 import { StoreProvider, useStore } from '../store';
 import { type } from '../theme';
 
 function Navigator() {
   const { colors, themeName, config } = useStore();
+  useScheduler();
   return (
     <>
       <StatusBar style={themeName === 'dark' ? 'light' : 'dark'} />

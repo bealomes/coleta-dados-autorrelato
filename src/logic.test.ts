@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { alertBorderWidth, canAsk, delayMinutes, diffConfig, isQuiet, logPause, reviewDue, toMinutes, type AskRules } from './logic';
+import { alertBorderWidth, canAsk, crisisUntil, delayMinutes, diffConfig, isQuiet, logPause, planDays, reviewDue, splitDue, toMinutes, type AskRules, type PlanRules } from './logic';
 
 const at = (h: number, m = 0) => new Date(2026, 11, 3, h, m);
 
@@ -79,5 +79,54 @@ describe('reviewDue', () => {
     expect(reviewDue(day, undefined, 10 * day)).toBe(false);
     expect(reviewDue(day, undefined, 15 * day)).toBe(true);
     expect(reviewDue(day, 14 * day, 15 * day)).toBe(false);
+  });
+});
+
+describe('planDays', () => {
+  const rules: PlanRules = {
+    quietStart: '22:00',
+    quietEnd: '07:00',
+    minIntervalMin: 90,
+    maxPerDay: 4,
+    temporalTimes: ['12:00', '18:00'],
+    randomCount: 3,
+    randomStart: '09:00',
+    randomEnd: '20:00',
+  };
+  const now = at(8).getTime();
+  const slots = planDays(now, 3, rules, [], 42);
+  const min = (t: number) => new Date(t).getHours() * 60 + new Date(t).getMinutes();
+
+  test('é determinístico para a mesma semente', () => {
+    expect(planDays(now, 3, rules, [], 42)).toEqual(slots);
+  });
+  test('respeita silêncio, janela, intervalo e máximo por dia', () => {
+    for (const s of slots) {
+      expect(isQuiet(new Date(s.at), '22:00', '07:00')).toBe(false);
+      if (s.trigger === 'aleatorio') expect(min(s.at) >= 540 && min(s.at) < 1200).toBe(true);
+    }
+    for (let i = 1; i < slots.length; i++) expect(slots[i].at - slots[i - 1].at).toBeGreaterThanOrEqual(90 * 60000);
+    const perDay = new Map<number, number>();
+    for (const s of slots) perDay.set(new Date(s.at).getDate(), (perDay.get(new Date(s.at).getDate()) ?? 0) + 1);
+    for (const n of perDay.values()) expect(n).toBeLessThanOrEqual(4);
+  });
+  test('nada antes de notBefore e perguntas já enviadas contam', () => {
+    const late = planDays(now, 1, rules, [], 42, at(19).getTime());
+    expect(late.every((s) => s.at >= at(19).getTime())).toBe(true);
+    expect(planDays(now, 1, { ...rules, maxPerDay: 1 }, [at(10).getTime()], 42)).toEqual([]);
+  });
+});
+
+describe('splitDue e crisisUntil', () => {
+  test('separa vencidas das futuras', () => {
+    const s = [{ at: 1, trigger: 'temporal' as const }, { at: 9, trigger: 'aleatorio' as const }];
+    expect(splitDue(s, 5)).toEqual({ due: [s[0]], rest: [s[1]] });
+  });
+  test('crise só vale por 2 horas e só com intensidade 3', () => {
+    const now = 10 * 3600000;
+    const ep = (at: number, intensidade: number) => ({ kind: 'episodio', at, data: { intensidade } });
+    expect(crisisUntil([ep(now - 3600000, 3)], now)).toBe(now + 3600000);
+    expect(crisisUntil([ep(now - 3 * 3600000, 3)], now)).toBeUndefined();
+    expect(crisisUntil([ep(now - 60000, 2)], now)).toBeUndefined();
   });
 });

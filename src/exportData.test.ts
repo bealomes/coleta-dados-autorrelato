@@ -9,6 +9,7 @@ test('exportação não leva nome nem contatos', () => {
     configChanges: [],
     pauses: [],
     meta: {},
+    plan: { key: '', slots: [] },
     prompts: [],
     entries: [],
     paused: false,

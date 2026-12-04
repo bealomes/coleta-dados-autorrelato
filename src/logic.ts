@@ -83,3 +83,100 @@ export function canAsk(now: Date, rules: AskRules, sentTimes: number[]): AskDeci
   }
   return { ok: true };
 }
+
+export type Slot = { at: number; trigger: 'temporal' | 'aleatorio' };
+
+export type PlanRules = {
+  quietStart: string;
+  quietEnd: string;
+  minIntervalMin: number;
+  maxPerDay: number;
+  /** Horários fixos (gatilho temporal), "HH:MM". */
+  temporalTimes: string[];
+  /** Quantas perguntas sorteadas por dia, dentro de randomStart a randomEnd. */
+  randomCount: number;
+  randomStart: string;
+  randomEnd: string;
+};
+
+/** PRNG pequeno com semente: o mesmo plano sai igual até a configuração mudar. */
+function rng(seed: number): () => number {
+  let a = seed | 0;
+  return () => {
+    a = (a + 0x6d2b79f5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+export function hashString(s: string): number {
+  let h = 0;
+  for (const c of s) h = (Math.imul(h, 31) + c.charCodeAt(0)) | 0;
+  return h;
+}
+
+/**
+ * Planeja perguntas temporais e aleatórias para os próximos `days` dias.
+ * Respeita silêncio, intervalo mínimo e máximo por dia; nada antes de `notBefore`.
+ * `taken` são perguntas já enviadas (contam para o intervalo e o máximo do dia).
+ */
+export function planDays(now: number, days: number, rules: PlanRules, taken: number[], seed: number, notBefore = now): Slot[] {
+  const from = Math.max(now, notBefore);
+  const rand = rng(seed);
+  const gap = rules.minIntervalMin * 60000;
+  const occupied = [...taken];
+  const slots: Slot[] = [];
+  const rs = toMinutes(rules.randomStart);
+  const re = toMinutes(rules.randomEnd);
+
+  for (let d = 0; d < days; d++) {
+    const base = new Date(now);
+    base.setHours(0, 0, 0, 0);
+    base.setDate(base.getDate() + d);
+    const start = base.getTime();
+    const end = new Date(base).setDate(base.getDate() + 1);
+    const at = (min: number) => new Date(base).setHours(0, min, 0, 0);
+    const count = () => occupied.filter((o) => o >= start && o < end).length;
+    const fits = (t: number) =>
+      t >= from && count() < rules.maxPerDay && !isQuiet(new Date(t), rules.quietStart, rules.quietEnd) && occupied.every((o) => Math.abs(o - t) >= gap);
+    const add = (t: number, trigger: Slot['trigger']) => {
+      occupied.push(t);
+      slots.push({ at: t, trigger });
+    };
+
+    for (const time of [...rules.temporalTimes].sort()) {
+      const t = at(toMinutes(time));
+      if (fits(t)) add(t, 'temporal');
+    }
+    if (re > rs) {
+      for (let i = 0; i < rules.randomCount; i++) {
+        for (let tries = 0; tries < 20; tries++) {
+          const t = at(rs + Math.floor(rand() * (re - rs)));
+          if (fits(t)) {
+            add(t, 'aleatorio');
+            break;
+          }
+        }
+      }
+    }
+  }
+  return slots.sort((a, b) => a.at - b.at);
+}
+
+/** Separa o que já venceu do que ainda vai chegar. */
+export function splitDue(slots: Slot[], now: number): { due: Slot[]; rest: Slot[] } {
+  return { due: slots.filter((s) => s.at <= now), rest: slots.filter((s) => s.at > now) };
+}
+
+export const CRISIS_HOURS = 2;
+
+/** Depois de um episódio de intensidade 3 não há perguntas por CRISIS_HOURS; devolve até quando, se ainda vale. */
+export function crisisUntil(
+  entries: { kind: string; at: number; data: Record<string, string | number> }[],
+  now: number,
+): number | undefined {
+  const last = entries.filter((e) => e.kind === 'episodio' && e.data.intensidade === 3).at(-1);
+  const until = last ? last.at + CRISIS_HOURS * 3600000 : 0;
+  return until > now ? until : undefined;
+}

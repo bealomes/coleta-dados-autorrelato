@@ -32,6 +32,10 @@ export default function Setup() {
     quietEnd: config.quietEnd,
     minIntervalMin: String(config.minIntervalMin),
     maxPerDay: String(config.maxPerDay),
+    temporalTimes: config.temporalTimes.join(', '),
+    randomCount: String(config.randomCount),
+    randomStart: config.randomStart,
+    randomEnd: config.randomEnd,
     supporter: config.supporter,
   });
   const [o, setO] = useState({
@@ -53,6 +57,8 @@ export default function Setup() {
       ...(o.diaryEveningOn ? (['diaryEvening'] as const) : []),
       'quietStart',
       'quietEnd',
+      'randomStart',
+      'randomEnd',
     ] as const;
     for (const k of timed) {
       if (!isValidTime(f[k])) e[k] = 'Use o formato HH:MM, por exemplo 08:30.';
@@ -61,6 +67,10 @@ export default function Setup() {
     if (!Number.isInteger(interval) || interval < MIN_INTERVAL_FLOOR) e.minIntervalMin = `Use um número inteiro de ${MIN_INTERVAL_FLOOR} ou mais.`;
     const max = Number(f.maxPerDay);
     if (!Number.isInteger(max) || max < 0 || max > MAX_PER_DAY_CEILING) e.maxPerDay = `Use um número de 0 a ${MAX_PER_DAY_CEILING}.`;
+    const times = list(f.temporalTimes);
+    if (!times.every(isValidTime)) e.temporalTimes = 'Use horários HH:MM separados por vírgula, por exemplo 12:00, 18:00.';
+    const count = Number(f.randomCount);
+    if (!Number.isInteger(count) || count < 0 || count > MAX_PER_DAY_CEILING) e.randomCount = `Use um número de 0 a ${MAX_PER_DAY_CEILING}.`;
     const levels = list(f.levelNames);
     if (levels.length !== 3) e.levelNames = 'Escreva três nomes separados por vírgula.';
     if (list(f.episodeLabels).length === 0) e.episodeLabels = 'Escreva pelo menos um nome.';
@@ -81,6 +91,10 @@ export default function Setup() {
       quietEnd: f.quietEnd,
       minIntervalMin: interval,
       maxPerDay: max,
+      temporalTimes: times,
+      randomCount: count,
+      randomStart: f.randomStart,
+      randomEnd: f.randomEnd,
       supporter: f.supporter.trim(),
       ...o,
     };
@@ -160,6 +174,10 @@ export default function Setup() {
         )}
         <Field label="Silêncio começa" value={f.quietStart} onChangeText={set('quietStart')} error={errors.quietStart} />
         <Field label="Silêncio termina" value={f.quietEnd} onChangeText={set('quietEnd')} error={errors.quietEnd} />
+        <Field label="Perguntas em horários fixos" hint="Horários separados por vírgula. Vazio para nenhuma." value={f.temporalTimes} onChangeText={set('temporalTimes')} error={errors.temporalTimes} />
+        <Field label="Perguntas em horários sorteados, por dia" value={f.randomCount} onChangeText={set('randomCount')} error={errors.randomCount} />
+        <Field label="Sorteio começa" hint="As sorteadas só chegam entre os dois horários, fora do silêncio." value={f.randomStart} onChangeText={set('randomStart')} error={errors.randomStart} />
+        <Field label="Sorteio termina" value={f.randomEnd} onChangeText={set('randomEnd')} error={errors.randomEnd} />
         <Field label="Intervalo mínimo entre perguntas (minutos)" value={f.minIntervalMin} onChangeText={set('minIntervalMin')} error={errors.minIntervalMin} />
         <Field label="Máximo de perguntas por dia" hint={`De 0 a ${MAX_PER_DAY_CEILING}.`} value={f.maxPerDay} onChangeText={set('maxPerDay')} error={errors.maxPerDay} />
       </Card>
@@ -176,7 +194,7 @@ export default function Setup() {
           </>
         )}
         <Toggle label="Vibração" value={o.vibration} onChange={(v) => setO({ ...o, vibration: v })} />
-        <T variant="caption" muted>O aviso visual está sempre ligado. Neste protótipo, o som e a vibração escolhidos ficam salvos, mas não tocam.</T>
+        <T variant="caption" muted>O aviso visual está sempre ligado. No celular, o som e a vibração valem para os avisos do sistema; o Android usa o som padrão do aparelho, então o nome do som ainda não troca o som real.</T>
       </Card>
 
       <Card>

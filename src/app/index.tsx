@@ -6,7 +6,7 @@ import { Halo } from '../components/Halo';
 import { ReviewCard } from '../components/ReviewCard';
 import { SupportCard } from '../components/SupportCard';
 import { Button, Card, Screen, T } from '../components/ui';
-import { canAsk, delayMinutes } from '../logic';
+import { canAsk, crisisUntil, delayMinutes } from '../logic';
 import { useStore } from '../store';
 import type { Level } from '../theme';
 
@@ -17,18 +17,21 @@ const DEMO_MESSAGES: Record<Level, string> = {
 };
 
 export default function Home() {
-  const { config, meta, prompts, paused, setPaused, addPrompt } = useStore();
+  const { config, meta, prompts, entries, paused, setPaused, addPrompt, addEntry } = useStore();
   const [demoLevel, setDemoLevel] = useState<Level | null>(null);
   const [demoInfo, setDemoInfo] = useState('');
 
   if (!meta.consent) return <Redirect href="/consent" />;
   if (!config.setupDone) return <Redirect href="/setup" />;
 
-  const pending = prompts.filter((p) => !p.answeredAt);
+  const until = crisisUntil(entries, Date.now());
+  const pending = until ? [] : prompts.filter((p) => !p.answeredAt);
   const oldest = pending[0];
 
   const simulate = () => {
-    const d = canAsk(new Date(), { paused, ...config }, prompts.map((p) => p.sentAt));
+    const d = until
+      ? ({ ok: false, reason: 'Sem perguntas logo depois de um episódio intenso.' } as const)
+      : canAsk(new Date(), { paused, ...config }, prompts.map((p) => p.sentAt));
     if (d.ok) {
       addPrompt('demo');
       setDemoInfo('Pergunta criada. Ela fica pendente até você responder.');
@@ -53,6 +56,16 @@ export default function Home() {
       {config.name !== '' && <T variant="h1">Olá, {config.name}.</T>}
 
       {demoLevel === 3 && <SupportCard />}
+
+      {until && (
+        <Card>
+          <T variant="h3">Sem perguntas por agora</T>
+          <T muted>
+            Depois de um episódio intenso, o app não pergunta nada até {new Date(until).toLocaleTimeString('pt-BR', { timeStyle: 'short' })}. Se quiser, um toque registra que você precisa de pausa.
+          </T>
+          <Button label="Preciso de pausa" onPress={() => addEntry('momentanea', { estado: 'Preciso de pausa', gatilho: 'pessoa' })} />
+        </Card>
+      )}
 
       <ReviewCard />
 

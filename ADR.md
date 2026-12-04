@@ -104,3 +104,81 @@ decisão.
 - **Consequências:** o protótipo guarda `soundName`, mas não toca som (sem arquivos de áudio ainda).
   Quando houver notificação real, mapear cada nome para um arquivo de áudio.
 - **Local:** `src/components/ui.tsx` (Toggle), `src/app/setup.tsx`, `src/store.tsx`, `src/app/index.tsx`.
+
+## ADR-010: consentimento, controles do apoiador e pedidos como dados do próprio app
+
+- **Data:** 2026-12-04
+- **Contexto:** o Cap. 7 pede consentimento eletrônico, controle de quem vê os dados, revogação do
+  apoiador, pedido de saída e exclusão, revisão periódica e pergunta de carga percebida no fim.
+- **Decisão:** um objeto `meta` no estado (`consent`, `exitRequestedAt`, `deletionRequestedAt`,
+  `supporterTermAt`, `lastReviewAt`, `endOfStudy`). Telas `consent` (aceite obrigatório antes da
+  configuração; texto provisório e versionado) e `privacy` (quem vê, apoiador, termo, revogação,
+  pedidos). Pedido de saída ou exclusão só registra data; não apaga sozinho. O log de pausas
+  (`pauses`) e o log de configuração com valores antes e depois (`diffConfig`) viraram dados do
+  estudo. A revisão periódica (14 dias) pede conferência dos ajustes.
+- **Consequências:** o texto de consentimento precisa ser trocado pelo TCLE aprovado pelo CEP. Sem
+  servidor, "pedir exclusão" não tem quem execute; o pedido vai na exportação JSON. Trocar o nome
+  do apoiador não reinicia o termo (pendência).
+- **Local:** `src/store.tsx`, `src/logic.ts` (`diffConfig`, `logPause`, `reviewDue`),
+  `src/app/consent.tsx`, `src/app/privacy.tsx`, `src/app/history.tsx`, commit e828f69.
+
+## ADR-011: perguntas planejadas no app, avisos do sistema por notificação local
+
+- **Data:** 2026-12-04
+- **Contexto:** os gatilhos temporal e aleatório precisam chegar com o app fechado, mas não há
+  servidor. Notificações remotas não existem no Expo Go no Android desde o SDK 53; locais sim.
+- **Decisão:** `planDays` (puro, com semente) planeja 3 dias de perguntas fixas e sorteadas,
+  respeitando silêncio, janela do sorteio, intervalo mínimo e máximo por dia. O plano fica no
+  estado (`plan`, com `key` das regras). `useScheduler` converte o que venceu em `prompts` (o atraso
+  conta desde a hora planejada), replaneja quando a chave muda e agenda notificações locais com
+  `expo-notifications` (só no celular; na web as perguntas aparecem com o app aberto). Canal Android
+  com id que carrega som e vibração, pois canal não muda depois de criado.
+- **Consequências:** o app precisa ser aberto ao menos a cada 3 dias para o plano continuar. O
+  Android usa só o som padrão: `soundName` não troca o som real. Sem teste em aparelho nesta etapa
+  (só web e testes unitários).
+- **Local:** `src/logic.ts`, `src/scheduler.ts`, `src/notifications.ts`, `app.json`, commit 29db170.
+
+## ADR-012: regra de crise por intensidade 3
+
+- **Data:** 2026-12-04
+- **Contexto:** o Quadro de regras pede não perguntar durante a crise e oferecer só um registro
+  simples.
+- **Decisão:** episódio com intensidade 3 inicia uma janela de 2 horas (`CRISIS_HOURS`) sem
+  perguntas. O planejador não gera perguntas nesse intervalo (elas são descartadas, não
+  acumuladas), as pendentes somem do Início e o Início mostra um cartão com um botão "Preciso de
+  pausa" de um toque.
+- **Consequências:** a janela de 2 horas é provisória (survey). Notificações já agendadas são
+  canceladas e reagendadas na mudança de plano.
+- **Local:** `crisisUntil` em `src/logic.ts`, `src/app/index.tsx`, commit 29db170.
+
+## ADR-013: exportação sem identificadores e sem backend
+
+- **Data:** 2026-12-04
+- **Contexto:** a sincronização segura (item 9 da análise) exigiria servidor e política de
+  segurança; o protótipo não coleta dados de participantes.
+- **Decisão:** sem backend. "Exportar meus dados (JSON)" gera arquivo com pseudônimo, ajustes,
+  logs, perguntas e registros, sem nome nem contatos (`buildExport`). Web baixa arquivo; celular
+  abre o compartilhamento do sistema.
+- **Consequências:** sincronização, controle de acesso do apoiador e exclusão remota ficam para a
+  etapa de desenvolvimento do produto.
+- **Local:** `src/exportData.ts`, `src/shareExport.ts`, commit e828f69.
+
+## ADR-014: ícones de estado, contexto estruturado e estado atual sempre visível
+
+- **Data:** 2026-12-04
+- **Decisão:** ícone opcional por estado, escolhido entre formas diferentes de ● ▲ ■ (reservadas aos
+  níveis de alerta); o texto do estado nunca some (`withIcon`). O check-in detalhado tem estados-base
+  (sono, humor, cansaço, fome) e contexto em escolhas de um toque. `StateChip` mostra o último
+  estado abaixo do cabeçalho em todas as telas. Botão "Episódio" fixo no cabeçalho ao lado de
+  "Ajustes", com nome acessível "Registrar episódio".
+- **Local:** `src/components/StateChip.tsx`, `IconPicker.tsx`, `SettingsButton.tsx`
+  (`HeaderActions`), commits 2b2bdba e e5642da.
+
+## ADR-015: publicação web por exportação estática
+
+- **Data:** 2026-12-04
+- **Contexto:** o link do protótipo vai para o capítulo; o repositório de destino é da USP e ainda
+  não foi informado.
+- **Decisão:** `bun run build:web` gera `dist/` (SPA). Instruções para GitLab ou GitHub Pages em
+  `docs/publicacao.md`, sem arquivo de CI no repositório até saber o servidor.
+- **Local:** `package.json`, `docs/publicacao.md`.

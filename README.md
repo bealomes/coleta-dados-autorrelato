@@ -6,8 +6,8 @@ de meltdown e shutdown. Feito em Expo (React Native + TypeScript) e roda em Andr
 navegador.
 
 O protótipo **não coleta dados de participantes**: tudo fica salvo só no aparelho
-(AsyncStorage), sem servidor. Os gatilhos fisiológicos e de contexto (CEP B) não existem no
-código; há apenas um botão "Simular pergunta" para demonstração.
+(AsyncStorage), sem servidor; a pessoa pode exportar os próprios dados em JSON. Os gatilhos
+fisiológicos e de contexto (CEP B) não existem no código.
 
 ## Como rodar
 
@@ -19,6 +19,9 @@ bun run web        # abre no navegador (http://localhost:8081)
 bun run start      # mostra o QR code para abrir no Expo Go (Android ou iPhone)
 bun run typecheck  # tsc --noEmit (strict)
 bun run test       # bun test src
+bun run lint       # expo lint (eslint-config-expo)
+bun run build:web  # exporta o site estático em dist/ (ver docs/publicacao.md)
+bun run figuras    # gera docs/figuras/ (paletas e símbolo) para o capítulo
 ```
 
 Para mudar uma dependência nativa, use `bun expo install <pacote>`, que escolhe a versão
@@ -35,16 +38,21 @@ compatível com o SDK.
 | 5. Retrospectiva | [`src/app/retro.tsx`](src/app/retro.tsx) |
 | 6. Histórico pessoal e ajustes | [`src/app/history.tsx`](src/app/history.tsx) |
 | 7. Pausa (botão fixo no Início) | [`src/app/index.tsx`](src/app/index.tsx) |
-| Relógio simulado | [`src/app/watch.tsx`](src/app/watch.tsx) |
+| Consentimento (antes da configuração) | [`src/app/consent.tsx`](src/app/consent.tsx) |
+| Privacidade, apoiador, pedidos de saída e exclusão | [`src/app/privacy.tsx`](src/app/privacy.tsx) |
+| Relógio simulado (pergunta, episódio, pausa) | [`src/app/watch.tsx`](src/app/watch.tsx) |
 
 ## Estrutura
 
 ```
 src/app/          telas (expo-router; cada arquivo é uma rota)
-src/components/   Halo (símbolo), AlertBanner (3 níveis), SupportCard, ui (T, Button, ChoiceList, Scale, Field, Card, Screen)
+src/components/   Halo (símbolo), AlertBanner (3 níveis), SupportCard, StateChip, IconPicker, ReviewCard, ui (T, Button, Toggle, ChoiceList, Scale, Field, Card, Screen)
 src/theme.ts      paletas (claro, escuro, reduzir cor) e escala tipográfica
 src/store.tsx     estado do app + AsyncStorage
-src/logic.ts      regras puras: silêncio, atraso, limite e intervalo de perguntas (testadas em logic.test.ts)
+src/logic.ts      regras puras: silêncio, atraso, limites, planejador de perguntas, crise, logs (testadas em logic.test.ts)
+src/scheduler.ts  mantém o plano de perguntas e agenda os avisos; src/notifications.ts usa expo-notifications
+src/exportData.ts exportação JSON sem nome nem contatos (shareExport.ts faz o download ou compartilhamento)
+scripts/          figuras.ts gera docs/figuras/paletas.svg a partir de src/theme.ts
 assets/brand/     SVGs quadrados de origem dos ícones das lojas
 docs/             qualificação (PDF) e especificação de design
 logo/             símbolo Halo original
@@ -61,7 +69,10 @@ Cap. 7:
   são pedidos se estiverem ligados.
 - Nome opcional na configuração, usado na saudação. O botão "Ajustes" fica no cabeçalho de todas
   as telas e reabre a configuração para editar o que foi respondido.
-- Nenhuma animação de navegação, som ou vibração; o símbolo é estático.
+- Nenhuma animação de navegação; o símbolo é estático. Som e vibração só valem para os avisos do sistema e ficam desligados por padrão.
+- Botões "Episódio" e "Ajustes" fixos no cabeçalho; o último estado registrado aparece em todas as telas.
+- Perguntas fixas e sorteadas, planejadas dentro das janelas permitidas; depois de um episódio de intensidade "Muito", 2 horas sem perguntas e só um registro de um toque.
+- Consentimento antes da configuração, log de mudanças com valores, revisão a cada 14 dias, log de pausas, controle do apoiador.
 - Alertas numa área fixa no topo, sempre com borda, ícone de forma diferente (círculo,
   triângulo, quadrado) e rótulo editável. Erros de formulário usam o estilo do Nível 3.
 - Alvos de toque de 44 px ou mais e contorno de foco de 2 px.
@@ -84,6 +95,9 @@ bun x sharp-cli -i assets/brand/icon.svg -o assets/icon.png removeAlpha
 - O relógio é só uma simulação dentro do app do celular. O app real de relógio (Wear OS, com o
   Samsung Health Sensor SDK) fica para a próxima etapa; ver [ADR.md](ADR.md).
 - Listas (estados, estratégias, contatos) são editadas como texto separado por vírgula.
-- Sem notificações reais: os horários dos diários, as janelas e o som escolhido ficam só salvos, e nenhum som toca.
+- Notificações locais (`expo-notifications`) só no celular e não testadas em aparelho nesta etapa; na web as perguntas aparecem com o app aberto. O app precisa ser aberto ao menos a cada 3 dias para o plano continuar. O Android usa o som padrão: o nome do som escolhido não troca o som real.
+- Os horários dos diários ainda não geram notificação (só as perguntas momentâneas).
+- Sem servidor: sem sincronização segura; pedidos de saída e exclusão só ficam registrados.
+- Texto do consentimento, janela de crise (2 h) e revisão (14 dias) são provisórios.
 
 Decisões: [ADR.md](ADR.md). Lições aprendidas: [LESSONS.md](LESSONS.md).

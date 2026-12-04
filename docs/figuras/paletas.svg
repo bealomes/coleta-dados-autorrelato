@@ -1,0 +1,221 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1038" height="970" viewBox="0 0 1038 970">
+<rect width="100%" height="100%" fill="#FFFFFF"/>
+<text x="290" y="26" font-size="16" font-weight="700" text-anchor="middle" font-family="Arial, sans-serif" fill="#222">Claro</text>
+<text x="586" y="26" font-size="16" font-weight="700" text-anchor="middle" font-family="Arial, sans-serif" fill="#222">Escuro</text>
+<text x="882" y="26" font-size="16" font-weight="700" text-anchor="middle" font-family="Arial, sans-serif" fill="#222">Menos cor (claro)</text>
+<text x="8" y="125" font-size="15" font-family="Arial, sans-serif" fill="#222">Sálvia (padrão)</text>
+<g font-family="Atkinson Hyperlegible, Arial, sans-serif">
+<rect x="150" y="40" width="280" height="170" rx="10" fill="#F1EBDD" stroke="#6F8985" stroke-width="1.5"/>
+<rect x="162" y="52" width="256" height="62" rx="8" fill="#DCE8E6"/>
+<text x="174" y="80" font-size="18" font-weight="700" fill="#2B3A39">Como você está?</text>
+<text x="174" y="102" font-size="14" fill="#4A5F5D">Responda quando puder.</text>
+<rect x="162" y="122" width="120" height="30" rx="6" fill="#4A726D"/>
+<text x="174" y="142" font-size="14" font-weight="700" fill="#F1EBDD">Registrar</text>
+<rect x="162" y="162" width="78" height="34" rx="6" fill="#EFE3C8" stroke="#5A4218" stroke-width="1.5"/>
+<text x="170" y="184" font-size="14" fill="#5A4218">● Nível 1</text>
+<rect x="248" y="162" width="78" height="34" rx="6" fill="#EBCFB4" stroke="#5A3320" stroke-width="1.5"/>
+<text x="256" y="184" font-size="14" fill="#5A3320">▲ Nível 2</text>
+<rect x="334" y="162" width="78" height="34" rx="6" fill="#E3B8AA" stroke="#5A2A24" stroke-width="1.5"/>
+<text x="342" y="184" font-size="14" fill="#5A2A24">■ Nível 3</text>
+</g>
+<g font-family="Atkinson Hyperlegible, Arial, sans-serif">
+<rect x="446" y="40" width="280" height="170" rx="10" fill="#2F4B4B" stroke="#7FA19B" stroke-width="1.5"/>
+<rect x="458" y="52" width="256" height="62" rx="8" fill="#3A5757"/>
+<text x="470" y="80" font-size="18" font-weight="700" fill="#E8EFEC">Como você está?</text>
+<text x="470" y="102" font-size="14" fill="#B7CBC6">Responda quando puder.</text>
+<rect x="458" y="122" width="120" height="30" rx="6" fill="#9CC2BA"/>
+<text x="470" y="142" font-size="14" font-weight="700" fill="#2F4B4B">Registrar</text>
+<rect x="458" y="162" width="78" height="34" rx="6" fill="#5A5033" stroke="#F0E4C4" stroke-width="1.5"/>
+<text x="466" y="184" font-size="14" fill="#F0E4C4">● Nível 1</text>
+<rect x="544" y="162" width="78" height="34" rx="6" fill="#6B4A38" stroke="#F2DCCB" stroke-width="1.5"/>
+<text x="552" y="184" font-size="14" fill="#F2DCCB">▲ Nível 2</text>
+<rect x="630" y="162" width="78" height="34" rx="6" fill="#70403C" stroke="#F4D8D2" stroke-width="1.5"/>
+<text x="638" y="184" font-size="14" fill="#F4D8D2">■ Nível 3</text>
+</g>
+<g font-family="Atkinson Hyperlegible, Arial, sans-serif">
+<rect x="742" y="40" width="280" height="170" rx="10" fill="#F1EBDD" stroke="#6F8985" stroke-width="1.5"/>
+<rect x="754" y="52" width="256" height="62" rx="8" fill="#DCE8E6"/>
+<text x="766" y="80" font-size="18" font-weight="700" fill="#2B3A39">Como você está?</text>
+<text x="766" y="102" font-size="14" fill="#4A5F5D">Responda quando puder.</text>
+<rect x="754" y="122" width="120" height="30" rx="6" fill="#4A726D"/>
+<text x="766" y="142" font-size="14" font-weight="700" fill="#F1EBDD">Registrar</text>
+<rect x="754" y="162" width="78" height="34" rx="6" fill="#DCE8E6" stroke="#2B3A39" stroke-width="1.5"/>
+<text x="762" y="184" font-size="14" fill="#2B3A39">● Nível 1</text>
+<rect x="840" y="162" width="78" height="34" rx="6" fill="#DCE8E6" stroke="#2B3A39" stroke-width="2.5"/>
+<text x="848" y="184" font-size="14" fill="#2B3A39">▲ Nível 2</text>
+<rect x="926" y="162" width="78" height="34" rx="6" fill="#DCE8E6" stroke="#2B3A39" stroke-width="3.5"/>
+<text x="934" y="184" font-size="14" fill="#2B3A39">■ Nível 3</text>
+</g>
+<text x="8" y="311" font-size="15" font-family="Arial, sans-serif" fill="#222">Azul acinzentado</text>
+<g font-family="Atkinson Hyperlegible, Arial, sans-serif">
+<rect x="150" y="226" width="280" height="170" rx="10" fill="#E9EDF2" stroke="#6A86A0" stroke-width="1.5"/>
+<rect x="162" y="238" width="256" height="62" rx="8" fill="#D6E0EA"/>
+<text x="174" y="266" font-size="18" font-weight="700" fill="#26323F">Como você está?</text>
+<text x="174" y="288" font-size="14" fill="#475768">Responda quando puder.</text>
+<rect x="162" y="308" width="120" height="30" rx="6" fill="#3F6A8F"/>
+<text x="174" y="328" font-size="14" font-weight="700" fill="#E9EDF2">Registrar</text>
+<rect x="162" y="348" width="78" height="34" rx="6" fill="#EFE3C8" stroke="#5A4218" stroke-width="1.5"/>
+<text x="170" y="370" font-size="14" fill="#5A4218">● Nível 1</text>
+<rect x="248" y="348" width="78" height="34" rx="6" fill="#EBCFB4" stroke="#5A3320" stroke-width="1.5"/>
+<text x="256" y="370" font-size="14" fill="#5A3320">▲ Nível 2</text>
+<rect x="334" y="348" width="78" height="34" rx="6" fill="#E3B8AA" stroke="#5A2A24" stroke-width="1.5"/>
+<text x="342" y="370" font-size="14" fill="#5A2A24">■ Nível 3</text>
+</g>
+<g font-family="Atkinson Hyperlegible, Arial, sans-serif">
+<rect x="446" y="226" width="280" height="170" rx="10" fill="#2A3F52" stroke="#7F9DB9" stroke-width="1.5"/>
+<rect x="458" y="238" width="256" height="62" rx="8" fill="#364C60"/>
+<text x="470" y="266" font-size="18" font-weight="700" fill="#E6EDF3">Como você está?</text>
+<text x="470" y="288" font-size="14" fill="#B5C6D5">Responda quando puder.</text>
+<rect x="458" y="308" width="120" height="30" rx="6" fill="#9DBFE0"/>
+<text x="470" y="328" font-size="14" font-weight="700" fill="#2A3F52">Registrar</text>
+<rect x="458" y="348" width="78" height="34" rx="6" fill="#5A5033" stroke="#F0E4C4" stroke-width="1.5"/>
+<text x="466" y="370" font-size="14" fill="#F0E4C4">● Nível 1</text>
+<rect x="544" y="348" width="78" height="34" rx="6" fill="#6B4A38" stroke="#F2DCCB" stroke-width="1.5"/>
+<text x="552" y="370" font-size="14" fill="#F2DCCB">▲ Nível 2</text>
+<rect x="630" y="348" width="78" height="34" rx="6" fill="#70403C" stroke="#F4D8D2" stroke-width="1.5"/>
+<text x="638" y="370" font-size="14" fill="#F4D8D2">■ Nível 3</text>
+</g>
+<g font-family="Atkinson Hyperlegible, Arial, sans-serif">
+<rect x="742" y="226" width="280" height="170" rx="10" fill="#E9EDF2" stroke="#6A86A0" stroke-width="1.5"/>
+<rect x="754" y="238" width="256" height="62" rx="8" fill="#D6E0EA"/>
+<text x="766" y="266" font-size="18" font-weight="700" fill="#26323F">Como você está?</text>
+<text x="766" y="288" font-size="14" fill="#475768">Responda quando puder.</text>
+<rect x="754" y="308" width="120" height="30" rx="6" fill="#3F6A8F"/>
+<text x="766" y="328" font-size="14" font-weight="700" fill="#E9EDF2">Registrar</text>
+<rect x="754" y="348" width="78" height="34" rx="6" fill="#D6E0EA" stroke="#26323F" stroke-width="1.5"/>
+<text x="762" y="370" font-size="14" fill="#26323F">● Nível 1</text>
+<rect x="840" y="348" width="78" height="34" rx="6" fill="#D6E0EA" stroke="#26323F" stroke-width="2.5"/>
+<text x="848" y="370" font-size="14" fill="#26323F">▲ Nível 2</text>
+<rect x="926" y="348" width="78" height="34" rx="6" fill="#D6E0EA" stroke="#26323F" stroke-width="3.5"/>
+<text x="934" y="370" font-size="14" fill="#26323F">■ Nível 3</text>
+</g>
+<text x="8" y="497" font-size="15" font-family="Arial, sans-serif" fill="#222">Lavanda</text>
+<g font-family="Atkinson Hyperlegible, Arial, sans-serif">
+<rect x="150" y="412" width="280" height="170" rx="10" fill="#EEEAF2" stroke="#877DA3" stroke-width="1.5"/>
+<rect x="162" y="424" width="256" height="62" rx="8" fill="#E0DBEA"/>
+<text x="174" y="452" font-size="18" font-weight="700" fill="#33303F">Como você está?</text>
+<text x="174" y="474" font-size="14" fill="#554F66">Responda quando puder.</text>
+<rect x="162" y="494" width="120" height="30" rx="6" fill="#675A8A"/>
+<text x="174" y="514" font-size="14" font-weight="700" fill="#EEEAF2">Registrar</text>
+<rect x="162" y="534" width="78" height="34" rx="6" fill="#EFE3C8" stroke="#5A4218" stroke-width="1.5"/>
+<text x="170" y="556" font-size="14" fill="#5A4218">● Nível 1</text>
+<rect x="248" y="534" width="78" height="34" rx="6" fill="#EBCFB4" stroke="#5A3320" stroke-width="1.5"/>
+<text x="256" y="556" font-size="14" fill="#5A3320">▲ Nível 2</text>
+<rect x="334" y="534" width="78" height="34" rx="6" fill="#E3B8AA" stroke="#5A2A24" stroke-width="1.5"/>
+<text x="342" y="556" font-size="14" fill="#5A2A24">■ Nível 3</text>
+</g>
+<g font-family="Atkinson Hyperlegible, Arial, sans-serif">
+<rect x="446" y="412" width="280" height="170" rx="10" fill="#3A3450" stroke="#9A90BC" stroke-width="1.5"/>
+<rect x="458" y="424" width="256" height="62" rx="8" fill="#474060"/>
+<text x="470" y="452" font-size="18" font-weight="700" fill="#EDEAF3">Como você está?</text>
+<text x="470" y="474" font-size="14" fill="#C4BDD6">Responda quando puder.</text>
+<rect x="458" y="494" width="120" height="30" rx="6" fill="#BDB2E0"/>
+<text x="470" y="514" font-size="14" font-weight="700" fill="#3A3450">Registrar</text>
+<rect x="458" y="534" width="78" height="34" rx="6" fill="#5A5033" stroke="#F0E4C4" stroke-width="1.5"/>
+<text x="466" y="556" font-size="14" fill="#F0E4C4">● Nível 1</text>
+<rect x="544" y="534" width="78" height="34" rx="6" fill="#6B4A38" stroke="#F2DCCB" stroke-width="1.5"/>
+<text x="552" y="556" font-size="14" fill="#F2DCCB">▲ Nível 2</text>
+<rect x="630" y="534" width="78" height="34" rx="6" fill="#70403C" stroke="#F4D8D2" stroke-width="1.5"/>
+<text x="638" y="556" font-size="14" fill="#F4D8D2">■ Nível 3</text>
+</g>
+<g font-family="Atkinson Hyperlegible, Arial, sans-serif">
+<rect x="742" y="412" width="280" height="170" rx="10" fill="#EEEAF2" stroke="#877DA3" stroke-width="1.5"/>
+<rect x="754" y="424" width="256" height="62" rx="8" fill="#E0DBEA"/>
+<text x="766" y="452" font-size="18" font-weight="700" fill="#33303F">Como você está?</text>
+<text x="766" y="474" font-size="14" fill="#554F66">Responda quando puder.</text>
+<rect x="754" y="494" width="120" height="30" rx="6" fill="#675A8A"/>
+<text x="766" y="514" font-size="14" font-weight="700" fill="#EEEAF2">Registrar</text>
+<rect x="754" y="534" width="78" height="34" rx="6" fill="#E0DBEA" stroke="#33303F" stroke-width="1.5"/>
+<text x="762" y="556" font-size="14" fill="#33303F">● Nível 1</text>
+<rect x="840" y="534" width="78" height="34" rx="6" fill="#E0DBEA" stroke="#33303F" stroke-width="2.5"/>
+<text x="848" y="556" font-size="14" fill="#33303F">▲ Nível 2</text>
+<rect x="926" y="534" width="78" height="34" rx="6" fill="#E0DBEA" stroke="#33303F" stroke-width="3.5"/>
+<text x="934" y="556" font-size="14" fill="#33303F">■ Nível 3</text>
+</g>
+<text x="8" y="683" font-size="15" font-family="Arial, sans-serif" fill="#222">Argila</text>
+<g font-family="Atkinson Hyperlegible, Arial, sans-serif">
+<rect x="150" y="598" width="280" height="170" rx="10" fill="#F3EAE2" stroke="#9A7767" stroke-width="1.5"/>
+<rect x="162" y="610" width="256" height="62" rx="8" fill="#EAD9CC"/>
+<text x="174" y="638" font-size="18" font-weight="700" fill="#3B2F2A">Como você está?</text>
+<text x="174" y="660" font-size="14" fill="#5F4E45">Responda quando puder.</text>
+<rect x="162" y="680" width="120" height="30" rx="6" fill="#8A5A44"/>
+<text x="174" y="700" font-size="14" font-weight="700" fill="#F3EAE2">Registrar</text>
+<rect x="162" y="720" width="78" height="34" rx="6" fill="#EFE3C8" stroke="#5A4218" stroke-width="1.5"/>
+<text x="170" y="742" font-size="14" fill="#5A4218">● Nível 1</text>
+<rect x="248" y="720" width="78" height="34" rx="6" fill="#EBCFB4" stroke="#5A3320" stroke-width="1.5"/>
+<text x="256" y="742" font-size="14" fill="#5A3320">▲ Nível 2</text>
+<rect x="334" y="720" width="78" height="34" rx="6" fill="#E3B8AA" stroke="#5A2A24" stroke-width="1.5"/>
+<text x="342" y="742" font-size="14" fill="#5A2A24">■ Nível 3</text>
+</g>
+<g font-family="Atkinson Hyperlegible, Arial, sans-serif">
+<rect x="446" y="598" width="280" height="170" rx="10" fill="#4A3A34" stroke="#B8978A" stroke-width="1.5"/>
+<rect x="458" y="610" width="256" height="62" rx="8" fill="#594740"/>
+<text x="470" y="638" font-size="18" font-weight="700" fill="#F0E6DF">Como você está?</text>
+<text x="470" y="660" font-size="14" fill="#D2BFB4">Responda quando puder.</text>
+<rect x="458" y="680" width="120" height="30" rx="6" fill="#E0B8A3"/>
+<text x="470" y="700" font-size="14" font-weight="700" fill="#4A3A34">Registrar</text>
+<rect x="458" y="720" width="78" height="34" rx="6" fill="#5A5033" stroke="#F0E4C4" stroke-width="1.5"/>
+<text x="466" y="742" font-size="14" fill="#F0E4C4">● Nível 1</text>
+<rect x="544" y="720" width="78" height="34" rx="6" fill="#6B4A38" stroke="#F2DCCB" stroke-width="1.5"/>
+<text x="552" y="742" font-size="14" fill="#F2DCCB">▲ Nível 2</text>
+<rect x="630" y="720" width="78" height="34" rx="6" fill="#70403C" stroke="#F4D8D2" stroke-width="1.5"/>
+<text x="638" y="742" font-size="14" fill="#F4D8D2">■ Nível 3</text>
+</g>
+<g font-family="Atkinson Hyperlegible, Arial, sans-serif">
+<rect x="742" y="598" width="280" height="170" rx="10" fill="#F3EAE2" stroke="#9A7767" stroke-width="1.5"/>
+<rect x="754" y="610" width="256" height="62" rx="8" fill="#EAD9CC"/>
+<text x="766" y="638" font-size="18" font-weight="700" fill="#3B2F2A">Como você está?</text>
+<text x="766" y="660" font-size="14" fill="#5F4E45">Responda quando puder.</text>
+<rect x="754" y="680" width="120" height="30" rx="6" fill="#8A5A44"/>
+<text x="766" y="700" font-size="14" font-weight="700" fill="#F3EAE2">Registrar</text>
+<rect x="754" y="720" width="78" height="34" rx="6" fill="#EAD9CC" stroke="#3B2F2A" stroke-width="1.5"/>
+<text x="762" y="742" font-size="14" fill="#3B2F2A">● Nível 1</text>
+<rect x="840" y="720" width="78" height="34" rx="6" fill="#EAD9CC" stroke="#3B2F2A" stroke-width="2.5"/>
+<text x="848" y="742" font-size="14" fill="#3B2F2A">▲ Nível 2</text>
+<rect x="926" y="720" width="78" height="34" rx="6" fill="#EAD9CC" stroke="#3B2F2A" stroke-width="3.5"/>
+<text x="934" y="742" font-size="14" fill="#3B2F2A">■ Nível 3</text>
+</g>
+<text x="8" y="869" font-size="15" font-family="Arial, sans-serif" fill="#222">Grafite</text>
+<g font-family="Atkinson Hyperlegible, Arial, sans-serif">
+<rect x="150" y="784" width="280" height="170" rx="10" fill="#ECECEA" stroke="#7C8888" stroke-width="1.5"/>
+<rect x="162" y="796" width="256" height="62" rx="8" fill="#DDDEDC"/>
+<text x="174" y="824" font-size="18" font-weight="700" fill="#2E3130">Como você está?</text>
+<text x="174" y="846" font-size="14" fill="#505554">Responda quando puder.</text>
+<rect x="162" y="866" width="120" height="30" rx="6" fill="#4B5858"/>
+<text x="174" y="886" font-size="14" font-weight="700" fill="#ECECEA">Registrar</text>
+<rect x="162" y="906" width="78" height="34" rx="6" fill="#EFE3C8" stroke="#5A4218" stroke-width="1.5"/>
+<text x="170" y="928" font-size="14" fill="#5A4218">● Nível 1</text>
+<rect x="248" y="906" width="78" height="34" rx="6" fill="#EBCFB4" stroke="#5A3320" stroke-width="1.5"/>
+<text x="256" y="928" font-size="14" fill="#5A3320">▲ Nível 2</text>
+<rect x="334" y="906" width="78" height="34" rx="6" fill="#E3B8AA" stroke="#5A2A24" stroke-width="1.5"/>
+<text x="342" y="928" font-size="14" fill="#5A2A24">■ Nível 3</text>
+</g>
+<g font-family="Atkinson Hyperlegible, Arial, sans-serif">
+<rect x="446" y="784" width="280" height="170" rx="10" fill="#353A3A" stroke="#8E9B9A" stroke-width="1.5"/>
+<rect x="458" y="796" width="256" height="62" rx="8" fill="#424848"/>
+<text x="470" y="824" font-size="18" font-weight="700" fill="#E9ECEB">Como você está?</text>
+<text x="470" y="846" font-size="14" fill="#BCC4C3">Responda quando puder.</text>
+<rect x="458" y="866" width="120" height="30" rx="6" fill="#B4C4C3"/>
+<text x="470" y="886" font-size="14" font-weight="700" fill="#353A3A">Registrar</text>
+<rect x="458" y="906" width="78" height="34" rx="6" fill="#5A5033" stroke="#F0E4C4" stroke-width="1.5"/>
+<text x="466" y="928" font-size="14" fill="#F0E4C4">● Nível 1</text>
+<rect x="544" y="906" width="78" height="34" rx="6" fill="#6B4A38" stroke="#F2DCCB" stroke-width="1.5"/>
+<text x="552" y="928" font-size="14" fill="#F2DCCB">▲ Nível 2</text>
+<rect x="630" y="906" width="78" height="34" rx="6" fill="#70403C" stroke="#F4D8D2" stroke-width="1.5"/>
+<text x="638" y="928" font-size="14" fill="#F4D8D2">■ Nível 3</text>
+</g>
+<g font-family="Atkinson Hyperlegible, Arial, sans-serif">
+<rect x="742" y="784" width="280" height="170" rx="10" fill="#ECECEA" stroke="#7C8888" stroke-width="1.5"/>
+<rect x="754" y="796" width="256" height="62" rx="8" fill="#DDDEDC"/>
+<text x="766" y="824" font-size="18" font-weight="700" fill="#2E3130">Como você está?</text>
+<text x="766" y="846" font-size="14" fill="#505554">Responda quando puder.</text>
+<rect x="754" y="866" width="120" height="30" rx="6" fill="#4B5858"/>
+<text x="766" y="886" font-size="14" font-weight="700" fill="#ECECEA">Registrar</text>
+<rect x="754" y="906" width="78" height="34" rx="6" fill="#DDDEDC" stroke="#2E3130" stroke-width="1.5"/>
+<text x="762" y="928" font-size="14" fill="#2E3130">● Nível 1</text>
+<rect x="840" y="906" width="78" height="34" rx="6" fill="#DDDEDC" stroke="#2E3130" stroke-width="2.5"/>
+<text x="848" y="928" font-size="14" fill="#2E3130">▲ Nível 2</text>
+<rect x="926" y="906" width="78" height="34" rx="6" fill="#DDDEDC" stroke="#2E3130" stroke-width="3.5"/>
+<text x="934" y="928" font-size="14" fill="#2E3130">■ Nível 3</text>
+</g>
+</svg>

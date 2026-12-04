@@ -24,11 +24,11 @@ export default function Privacy() {
       <Card>
         <T variant="h2">Apoiador</T>
         {config.supporter === '' ? (
-          <T muted>Nenhum apoiador autorizado. Você pode indicar um em Ajustes, em "Para momentos difíceis".</T>
+          <T muted>Nenhum apoiador autorizado. Você pode indicar um em Ajustes, em “Para momentos difíceis”.</T>
         ) : (
           <>
             <T>Apoiador autorizado: {config.supporter}</T>
-            <T muted>Ele pode registrar episódios em seu nome. Os registros dele ficam marcados como "registrado pelo apoiador".</T>
+            <T muted>Ele pode registrar episódios em seu nome. Os registros dele ficam marcados como “registrado pelo apoiador”.</T>
             <Toggle
               label="O apoiador pode ver meus registros"
               value={config.supporterCanSee}

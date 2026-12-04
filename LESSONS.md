@@ -64,3 +64,38 @@ Cada lição traz a evidência, o local (commit e código) e o que foi feito.
   `document.querySelector('input').value` retornava "Bea" e uma segunda captura mostrou o texto.
 - **Local:** verificação manual no navegador.
 - **Solução:** confirmar o valor pelo DOM antes de concluir que há bug de estado.
+
+## L-009: rotas novas só entram no tipo com o servidor do Expo rodando
+
+- **Evidência:** `bun run typecheck` falhou com `"/privacy"` e `"/consent"` não atribuíveis ao tipo
+  de rota (commit e828f69), com `typedRoutes` ligado e o servidor parado.
+- **Local:** `.expo/types/router.d.ts`, gerado por `expo start`.
+- **Solução:** subir `bun expo start --web --port 8081` e rodar o typecheck de novo. Em CI,
+  é preciso gerar `.expo/types` antes do typecheck (não verificado qual comando faz isso sem o servidor).
+
+## L-010: `bun test` não importa arquivos que importam `react-native`
+
+- **Evidência:** a primeira versão de `exportData.ts` misturava a montagem do JSON com
+  `Share`/`Platform`, o que impediria testar a parte pura (o Flow do react-native não é lido pelo bun).
+- **Local:** `src/exportData.ts` (puro) e `src/shareExport.ts` (plataforma), commit e828f69.
+- **Solução:** separar lógica pura de código de plataforma e importar só tipos (`import type`) nos
+  testes.
+
+## L-011: planejar a partir do relógio exige separar "venceu" de "planejou"
+
+- **Evidência:** com o app fechado, uma pergunta planejada vence sem ninguém criar o `Prompt`.
+  Teste manual: slot movido 10 min para o passado virou "atrasada 10 min" ao abrir (commit 29db170).
+- **Local:** `receiveSlots` em `src/store.tsx`, `useScheduler` em `src/scheduler.ts`.
+- **Solução:** o plano guarda horários; ao abrir e a cada 30 s o que venceu vira `Prompt` com
+  `sentAt` igual ao horário planejado, para o atraso refletir o que a pessoa viveu.
+
+## L-012: o lint do Expo pegou padrões que o typecheck deixa passar
+
+- **Evidência:** `bun run lint` (primeira execução, que também criou `eslint.config.js`) acusou 16
+  erros: componente `WatchButton` criado dentro do render do relógio, `Date.now()` no render do
+  Início, `ref.current` escrito durante o render em `useScheduler` e aspas sem escape em JSX
+  (commits do grupo E).
+- **Local:** `src/app/watch.tsx`, `src/app/index.tsx`, `src/scheduler.ts`, `src/app/privacy.tsx`.
+- **Solução:** `WatchButton` virou componente de módulo; `useNow` (atualiza a cada 30 s) substitui
+  `Date.now()` no render; a ref é atualizada em `useEffect`; aspas viraram “ ”. Rodar `bun run lint`
+  junto com `typecheck` e `test`.

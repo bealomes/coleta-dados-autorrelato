@@ -7,6 +7,7 @@ import { ReviewCard } from '../components/ReviewCard';
 import { SupportCard } from '../components/SupportCard';
 import { Button, Card, Screen, T } from '../components/ui';
 import { canAsk, crisisUntil, delayMinutes } from '../logic';
+import { useNow } from '../scheduler';
 import { useStore } from '../store';
 import type { Level } from '../theme';
 
@@ -18,13 +19,14 @@ const DEMO_MESSAGES: Record<Level, string> = {
 
 export default function Home() {
   const { config, meta, prompts, entries, paused, setPaused, addPrompt, addEntry } = useStore();
+  const now = useNow();
   const [demoLevel, setDemoLevel] = useState<Level | null>(null);
   const [demoInfo, setDemoInfo] = useState('');
 
   if (!meta.consent) return <Redirect href="/consent" />;
   if (!config.setupDone) return <Redirect href="/setup" />;
 
-  const until = crisisUntil(entries, Date.now());
+  const until = crisisUntil(entries, now);
   const pending = until ? [] : prompts.filter((p) => !p.answeredAt);
   const oldest = pending[0];
 
@@ -87,7 +89,7 @@ export default function Home() {
 
       {oldest && (
         <Button
-          label={`Responder pergunta pendente (atrasada ${delayMinutes(oldest.sentAt, undefined)} min)`}
+          label={`Responder pergunta pendente (atrasada ${delayMinutes(oldest.sentAt, undefined, now)} min)`}
           onPress={() => router.push({ pathname: '/checkin', params: { promptId: oldest.id } })}
         />
       )}

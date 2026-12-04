@@ -35,7 +35,7 @@ export default function History() {
         <T variant="h2">Perguntas</T>
         <T>Enviadas: {prompts.length}</T>
         <T>Respondidas: {answered.length} (atraso médio de {avgDelay} min)</T>
-        <T>Adiadas com "agora não": {postponed}</T>
+        <T>Adiadas com “agora não”: {postponed}</T>
         <T>Pendentes: {pending}</T>
       </Card>
 

@@ -4,9 +4,21 @@ import { Halo } from '../components/Halo';
 import { Button, Card, Screen, T } from '../components/ui';
 import { alertBorderWidth, withIcon } from '../logic';
 import { NEEDS_SUPPORT, useStore } from '../store';
-import { getColors, MIN_TOUCH, type, type Level } from '../theme';
+import { getColors, MIN_TOUCH, type, type Colors, type Level } from '../theme';
 
 const FACE = 300;
+
+function WatchButton({ label, onPress, c }: { label: string; onPress: () => void; c: Colors }) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      onPress={onPress}
+      style={[styles.wbtn, { backgroundColor: c.surface, borderColor: c.borderInput }]}
+    >
+      <Text style={[type.caption, { color: c.text, fontFamily: type.bodyBold.fontFamily }]}>{label}</Text>
+    </Pressable>
+  );
+}
 
 /** Simulação do relógio: sempre fundo musgo, poucas palavras, texto de 14 ou mais. */
 export default function Watch() {
@@ -25,16 +37,6 @@ export default function Watch() {
     setView('registrado');
   };
 
-  const WatchButton = ({ label, onPress }: { label: string; onPress: () => void }) => (
-    <Pressable
-      accessibilityRole="button"
-      onPress={onPress}
-      style={[styles.wbtn, { backgroundColor: c.surface, borderColor: c.borderInput }]}
-    >
-      <Text style={[type.caption, { color: c.text, fontFamily: type.bodyBold.fontFamily }]}>{label}</Text>
-    </Pressable>
-  );
-
   const alert = level ? c.alert[level] : null;
 
   return (
@@ -52,32 +54,32 @@ export default function Watch() {
         {view === 'menu' && (
           <>
             {paused && <Text style={[type.caption, styles.center, { color: c.text }]}>Perguntas em pausa</Text>}
-            <WatchButton label="Como estou" onPress={() => setView('pergunta')} />
-            <WatchButton label="Episódio" onPress={() => setView('episodio')} />
-            <WatchButton label={paused ? 'Retomar' : 'Pausar'} onPress={() => setPaused(!paused)} />
+            <WatchButton c={c} label="Como estou" onPress={() => setView('pergunta')} />
+            <WatchButton c={c} label="Episódio" onPress={() => setView('episodio')} />
+            <WatchButton c={c} label={paused ? 'Retomar' : 'Pausar'} onPress={() => setPaused(!paused)} />
           </>
         )}
         {view === 'pergunta' && (
           <>
             <Text style={[type.caption, styles.center, { color: c.text }]}>Como você está?</Text>
-            <WatchButton label={withIcon(config.states[0] ?? 'Neutro', config.stateIcons)} onPress={() => answer(config.states[0] ?? 'Neutro')} />
-            <WatchButton label={NEEDS_SUPPORT} onPress={() => answer(NEEDS_SUPPORT)} />
-            <WatchButton label="Agora não" onPress={() => setView('menu')} />
+            <WatchButton c={c} label={withIcon(config.states[0] ?? 'Neutro', config.stateIcons)} onPress={() => answer(config.states[0] ?? 'Neutro')} />
+            <WatchButton c={c} label={NEEDS_SUPPORT} onPress={() => answer(NEEDS_SUPPORT)} />
+            <WatchButton c={c} label="Agora não" onPress={() => setView('menu')} />
           </>
         )}
         {view === 'episodio' && (
           <>
             <Text style={[type.caption, styles.center, { color: c.text }]}>Que nome?</Text>
             {config.episodeLabels.slice(0, 2).map((n) => (
-              <WatchButton key={n} label={n} onPress={() => logEpisode(n)} />
+              <WatchButton c={c} key={n} label={n} onPress={() => logEpisode(n)} />
             ))}
-            <WatchButton label="Voltar" onPress={() => setView('menu')} />
+            <WatchButton c={c} label="Voltar" onPress={() => setView('menu')} />
           </>
         )}
         {view === 'registrado' && (
           <>
             <Text style={[type.caption, styles.center, { color: c.text }]}>Registrado.</Text>
-            <WatchButton label="Início" onPress={() => setView('menu')} />
+            <WatchButton c={c} label="Início" onPress={() => setView('menu')} />
           </>
         )}
       </View>

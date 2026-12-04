@@ -6,6 +6,16 @@ import { useStore } from './store';
 const HORIZON_DAYS = 3;
 const TICK_MS = 30000;
 
+/** Hora atual, atualizada a cada 30 s, para a tela refletir o que venceu sem chamar Date.now() no render. */
+export function useNow(): number {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setNow(Date.now()), TICK_MS);
+    return () => clearInterval(id);
+  }, []);
+  return now;
+}
+
 /**
  * Mantém o plano de perguntas em dia: transforma o que venceu em pergunta,
  * replaneja quando as regras mudam e agenda os avisos do sistema.
@@ -14,15 +24,15 @@ const TICK_MS = 30000;
 export function useScheduler(): void {
   const store = useStore();
   const latest = useRef(store);
-  latest.current = store;
-  const [now, setNow] = useState(() => Date.now());
+  const now = useNow();
   const { config, paused, entries, plan, prompts } = store;
 
   useEffect(() => {
-    const tick = () => {
-      setNow(Date.now());
-      latest.current.receiveSlots(Date.now());
-    };
+    latest.current = store;
+  });
+
+  useEffect(() => {
+    const tick = () => latest.current.receiveSlots(Date.now());
     tick();
     const id = setInterval(tick, TICK_MS);
     return () => clearInterval(id);
@@ -55,5 +65,5 @@ export function useScheduler(): void {
 
   useEffect(() => {
     syncNotifications(plan.slots, config).catch(() => {});
-  }, [plan.slots, config.channel, config.sound, config.vibration]);
+  }, [plan.slots, config]);
 }

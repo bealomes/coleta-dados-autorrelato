@@ -186,13 +186,13 @@ O protótipo oferece, além da paleta sálvia desta especificação, azul acinze
 
 ## 7. Lista de verificação de acessibilidade
 
-- [ ] Texto com contraste de pelo menos 4,5:1 nos dois temas e no modo "reduzir cor".
-- [ ] Componentes e símbolo com contraste de pelo menos 3:1.
-- [ ] Nenhuma informação transmitida apenas por cor.
-- [ ] Contorno de foco visível (2 px) em todos os controles.
-- [ ] Alvo de toque com no mínimo 44 x 44 px no celular.
-- [ ] Respeito às configurações de sistema de tamanho de texto, redução de movimento e tema.
-- [ ] Textos revisados para linguagem literal e direta.
+- [x] Texto com contraste de pelo menos 4,5:1 nos dois temas e no modo "reduzir cor" (testado em `src/theme.test.ts`, todas as paletas).
+- [x] Componentes e símbolo com contraste de pelo menos 3:1 (testado).
+- [x] Nenhuma informação transmitida apenas por cor (alertas com ícone, rótulo e borda; estados com texto).
+- [x] Contorno de foco visível (2 px) em todos os controles.
+- [x] Alvo de toque com no mínimo 44 x 44 px no celular.
+- [x] Respeito às configurações de sistema de tamanho de texto (texto escalável no celular, zoom do navegador na web), redução de movimento (sem animações) e tema.
+- [ ] Textos revisados para linguagem literal e direta (revisão com adultos autistas pendente).
 
 ## 8. Base de evidência e limites
 
@@ -208,7 +208,7 @@ Limites: a maior parte da evidência vem de crianças, de ambientes físicos ou 
 
 ## 9. Entregáveis esperados e pendências
 
-- Definir o nome do app e criar o wordmark e as assinaturas horizontal e vertical.
+- Definir o nome do app (pendente; no app o nome aparece só como "Halo") e criar o wordmark e as assinaturas horizontal e vertical.
 - Exportar os ícones quadrados nos tamanhos exigidos pelas lojas e pelo sistema do relógio.
-- Prototipar os três níveis de alerta no relógio e no celular, nos dois temas e no modo "reduzir cor".
+- ~~Prototipar os três níveis de alerta no relógio e no celular, nos dois temas e no modo "reduzir cor".~~ Feito no protótipo (botões "Ver alerta"; figura em `docs/figuras/paletas.png`).
 - Validar contraste, legibilidade e aceitação com adultos autistas antes da versão final.

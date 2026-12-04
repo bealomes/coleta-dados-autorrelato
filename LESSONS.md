@@ -99,3 +99,11 @@ Cada lição traz a evidência, o local (commit e código) e o que foi feito.
 - **Solução:** `WatchButton` virou componente de módulo; `useNow` (atualiza a cada 30 s) substitui
   `Date.now()` no render; a ref é atualizada em `useEffect`; aspas viraram “ ”. Rodar `bun run lint`
   junto com `typecheck` e `test`.
+
+## L-013: `router.back()` sem histórico gera erro "GO_BACK was not handled"
+
+- **Evidência:** ao recarregar `/checkin` (ou abrir a rota por link) e tocar em "Agora não" ou "Voltar
+  ao início", o Expo mostrou "The action 'GO_BACK' was not handled by any navigator" (captura de tela
+  da pessoa que testou, 2026-12-04).
+- **Local:** `router.back()` em `checkin.tsx`, `diary.tsx`, `episode.tsx` e `retro.tsx`.
+- **Solução:** `goBack()` em `src/nav.ts` volta se houver histórico e, senão, vai para o Início.

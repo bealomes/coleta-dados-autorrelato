@@ -1,4 +1,4 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState, type ComponentProps } from 'react';
 import { View } from 'react-native';
@@ -7,6 +7,7 @@ import { Tile, TileGrid } from '../components/Tile';
 import { Button, ChoiceList, Field, Scale, Screen, T } from '../components/ui';
 import { delayMinutes } from '../logic';
 import { FIXED_STATES, NEEDS_SUPPORT, useStore } from '../store';
+import { goBack } from '../nav';
 
 /** Ícone padrão dos estados fixos; os estados da pessoa usam o ícone escolhido nos Ajustes ou um círculo. */
 const STATE_DEFAULT_ICON: Record<string, ComponentProps<typeof Ionicons>['name']> = {
@@ -62,7 +63,7 @@ export default function Checkin() {
 
   const later = () => {
     if (prompt) answerPrompt(prompt.id, 'Agora não');
-    router.back();
+    goBack();
   };
 
   if (answered) {
@@ -71,7 +72,7 @@ export default function Checkin() {
         <T variant="h1">Registrado</T>
         <T>Você respondeu: {answered}.</T>
         {answered === NEEDS_SUPPORT && <SupportCard />}
-        <Button label="Voltar ao início" onPress={() => router.back()} />
+        <Button label="Voltar ao início" onPress={() => goBack()} />
       </Screen>
     );
   }

@@ -1,7 +1,8 @@
-import { router, useLocalSearchParams } from 'expo-router';
+import { useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
 import { Button, ChoiceList, Field, Scale, Screen, T } from '../components/ui';
 import { useStore } from '../store';
+import { goBack } from '../nav';
 
 const SKIP = 'Prefiro não responder';
 
@@ -16,7 +17,7 @@ export default function Diary() {
 
   const save = () => {
     addEntry(morning ? 'diario-manha' : 'diario-noite', a);
-    router.back();
+    goBack();
   };
 
   return (

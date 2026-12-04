@@ -1,7 +1,7 @@
-import { router } from 'expo-router';
 import { useState } from 'react';
 import { Button, ChoiceList, Field, Screen, T } from '../components/ui';
 import { useStore } from '../store';
+import { goBack } from '../nav';
 
 const fmt = (t: number) => new Date(t).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
 
@@ -22,7 +22,7 @@ export default function Retro() {
       ...(helped && { ajudou: helped }),
       ...(recovery.trim() && { recuperacao: recovery.trim() }),
     });
-    router.back();
+    goBack();
   };
 
   return (

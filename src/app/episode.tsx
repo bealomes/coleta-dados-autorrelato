@@ -4,6 +4,7 @@ import { AlertBanner } from '../components/AlertBanner';
 import { SupportCard } from '../components/SupportCard';
 import { Button, ChoiceList, Field, Scale, Screen, T } from '../components/ui';
 import { useStore } from '../store';
+import { goBack } from '../nav';
 
 const ME = 'Eu';
 const WHEN = ['Agora', 'Mais cedo hoje', 'Outro dia'] as const;
@@ -37,7 +38,7 @@ export default function Episode() {
         <T>Quando quiser, você pode fazer a retrospectiva deste episódio.</T>
         {intensity === 3 && <SupportCard />}
         <Button label="Fazer retrospectiva agora" variant="secondary" onPress={() => router.replace('/retro')} />
-        <Button label="Voltar ao início" onPress={() => router.back()} />
+        <Button label="Voltar ao início" onPress={() => goBack()} />
       </Screen>
     );
   }

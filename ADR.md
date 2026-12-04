@@ -182,3 +182,20 @@ decisão.
 - **Decisão:** `bun run build:web` gera `dist/` (SPA). Instruções para GitLab ou GitHub Pages em
   `docs/publicacao.md`, sem arquivo de CI no repositório até saber o servidor.
 - **Local:** `package.json`, `docs/publicacao.md`.
+
+## ADR-016: Início em blocos quadrados com ícone e nome
+
+- **Data:** 2026-12-04
+- **Contexto:** o Início tinha 10 botões e dois cartões empilhados em largura total, todos parecidos;
+  a pessoa que testou achou o visual confuso e pediu navegação mais bonita e intuitiva, com ícones
+  em botões quadrados.
+- **Decisão:** componente `Tile` (ícone do Ionicons em caixa arredondada, nome sempre escrito e nota
+  opcional). Uma ação principal em destaque ("Como estou agora") e, se houver, a pergunta pendente,
+  ambas em bloco largo. O resto em grade de 2 colunas (3 quando há largura), agrupado por assunto
+  ("Registrar" e "Meu espaço"). O cartão de pausa virou bloco; o cartão só aparece quando as
+  perguntas estão em pausa. A demonstração saiu do Início para a rota `demo`.
+- **Consequências:** o ícone nunca substitui o texto (a11y: nome acessível igual ao texto
+  visível, alvo muito maior que 44 px). Os glifos de texto dos estados e dos alertas (◆ ★ ● ▲ ■)
+  não foram trocados; se algum aparelho mostrar quadrados vazios no lugar deles, trocar por
+  ícones vetoriais. Ícones sem validação com adultos autistas (Estudo 4).
+- **Local:** `src/components/Tile.tsx`, `src/app/index.tsx`, `src/app/demo.tsx`.

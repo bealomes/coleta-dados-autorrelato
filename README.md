@@ -37,16 +37,17 @@ compatível com o SDK.
 | 4. Registro de episódio (também pelo apoiador) | [`src/app/episode.tsx`](src/app/episode.tsx) |
 | 5. Retrospectiva | [`src/app/retro.tsx`](src/app/retro.tsx) |
 | 6. Histórico pessoal e ajustes | [`src/app/history.tsx`](src/app/history.tsx) |
-| 7. Pausa (botão fixo no Início) | [`src/app/index.tsx`](src/app/index.tsx) |
+| 7. Pausa (bloco no Início) | [`src/app/index.tsx`](src/app/index.tsx) |
 | Consentimento (antes da configuração) | [`src/app/consent.tsx`](src/app/consent.tsx) |
 | Privacidade, apoiador, pedidos de saída e exclusão | [`src/app/privacy.tsx`](src/app/privacy.tsx) |
 | Relógio simulado (pergunta, episódio, pausa) | [`src/app/watch.tsx`](src/app/watch.tsx) |
+| Demonstração (simular pergunta, ver os 3 alertas) | [`src/app/demo.tsx`](src/app/demo.tsx) |
 
 ## Estrutura
 
 ```
 src/app/          telas (expo-router; cada arquivo é uma rota)
-src/components/   Halo (símbolo), AlertBanner (3 níveis), SupportCard, StateChip, IconPicker, ReviewCard, ui (T, Button, Toggle, ChoiceList, Scale, Field, Card, Screen)
+src/components/   Tile (bloco com ícone), Halo (símbolo), AlertBanner (3 níveis), SupportCard, StateChip, IconPicker, ReviewCard, ui (T, Button, Toggle, ChoiceList, Scale, Field, Card, Screen)
 src/theme.ts      paletas (claro, escuro, reduzir cor) e escala tipográfica
 src/store.tsx     estado do app + AsyncStorage
 src/logic.ts      regras puras: silêncio, atraso, limites, planejador de perguntas, crise, logs (testadas em logic.test.ts)
@@ -70,6 +71,7 @@ Cap. 7:
 - Nome opcional na configuração, usado na saudação. O botão "Ajustes" fica no cabeçalho de todas
   as telas e reabre a configuração para editar o que foi respondido.
 - Nenhuma animação de navegação; o símbolo é estático. Som e vibração só valem para os avisos do sistema e ficam desligados por padrão.
+- Início com a ação principal em destaque e blocos quadrados com ícone e nome (`Tile`), agrupados em "Registrar" e "Meu espaço"; ícones do Ionicons (`@expo/vector-icons`).
 - Botões "Episódio" e "Ajustes" fixos no cabeçalho; o último estado registrado aparece em todas as telas.
 - Perguntas fixas e sorteadas, planejadas dentro das janelas permitidas; depois de um episódio de intensidade "Muito", 2 horas sem perguntas e só um registro de um toque.
 - Consentimento antes da configuração, log de mudanças com valores, revisão a cada 14 dias, log de pausas, controle do apoiador.

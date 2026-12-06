@@ -26,7 +26,13 @@
     "plugins": [
       "expo-router",
       "expo-font",
-      ["expo-notifications", { "enableRemoteNotifications": false }]
+      [
+        "expo-notifications",
+        {
+          "enableRemoteNotifications": false
+        }
+      ],
+      "expo-audio"
     ],
     "experiments": {
       "typedRoutes": true

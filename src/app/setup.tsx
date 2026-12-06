@@ -49,6 +49,7 @@ export default function Setup() {
     stateIcons: config.stateIcons,
     supporterCanSee: config.supporterCanSee,
     contextoMomento: config.contextoMomento,
+    confirmSound: config.confirmSound,
   });
   const [errors, setErrors] = useState<Partial<Record<keyof typeof f, string>>>({});
   const [saved, setSaved] = useState(false);
@@ -213,6 +214,7 @@ export default function Setup() {
           </>
         )}
         <Toggle label="Vibração" value={o.vibration} onChange={(v) => setO({ ...o, vibration: v })} />
+        <Toggle label="Som curto ao registrar uma resposta" value={o.confirmSound} onChange={(v) => setO({ ...o, confirmSound: v })} />
         <T variant="caption" muted>O aviso visual está sempre ligado. No celular, o som e a vibração valem para os avisos do sistema; o Android usa o som padrão do aparelho, então o nome do som ainda não troca o som real.</T>
       </Card>
 

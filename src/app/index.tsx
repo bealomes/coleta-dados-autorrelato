@@ -87,6 +87,7 @@ export default function Home() {
 
       <T variant="h2">Meu espaço</T>
       <TileGrid>
+        <Tile icon="help-circle-outline" label="Ajuda" note="Explicações curtas" onPress={() => router.push('/help')} />
         <Tile icon="journal-outline" label="Histórico" onPress={() => router.push('/history')} />
         <Tile icon="shield-checkmark-outline" label="Privacidade" onPress={() => router.push('/privacy')} />
         {!leaving && (

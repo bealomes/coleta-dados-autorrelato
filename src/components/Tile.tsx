@@ -35,7 +35,7 @@ export function Tile({ icon, glyph, label, note, onPress, tone = 'default', wide
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={note ? `${label}. ${note}` : label}
+      // Sem rótulo fixo: o nome sai do texto (nome e nota), e o ícone escondido fica de fora.
       onPress={onPress}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
@@ -55,7 +55,11 @@ export function Tile({ icon, glyph, label, note, onPress, tone = 'default', wide
       ]}
     >
       {hasIcon && (
-        <View style={[styles.iconBox, { backgroundColor: primary ? colors.onPrimary : colors.bg, borderColor: primary ? colors.onPrimary : colors.borderInput }]}>
+        // O ícone é decorativo: o nome do bloco já está escrito. Escondido para o leitor de tela não ler o glifo.
+        <View
+          aria-hidden
+          style={[styles.iconBox, { backgroundColor: primary ? colors.onPrimary : colors.bg, borderColor: primary ? colors.onPrimary : colors.borderInput }]}
+        >
           {glyph ? (
             <Text style={[type.h2, { color: colors.primary }]}>{glyph}</Text>
           ) : (

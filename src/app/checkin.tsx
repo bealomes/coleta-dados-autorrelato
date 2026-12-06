@@ -1,6 +1,8 @@
 import { useLocalSearchParams } from 'expo-router';
+import { useAudioPlayer } from 'expo-audio';
 import { useState } from 'react';
 import { View } from 'react-native';
+import confirmSoundFile from '../../assets/sounds/confirmacao.wav';
 import { SupportCard } from '../components/SupportCard';
 import { Tile, TileGrid } from '../components/Tile';
 import { Button, ChoiceList, Field, Scale, Screen, T } from '../components/ui';
@@ -30,7 +32,8 @@ const CONTEXT_CHOICES = [
 /** Pergunta momentânea: um toque registra. Detalhes são opcionais e não há limite de tempo. */
 export default function Checkin() {
   const { promptId } = useLocalSearchParams<{ promptId?: string }>();
-  const { config, meta, prompts, addEntry, answerPrompt } = useStore();
+  const { config, meta, prompts, addEntry, answerPrompt, undoEntry } = useStore();
+  const player = useAudioPlayer(confirmSoundFile);
   // O apoiador responde em nome da pessoa só com o termo aceito; a resposta fica marcada como dele.
   const supporterReady = config.supporter !== '' && !!meta.supporterTermAt;
   const [who, setWho] = useState(ME);
@@ -43,11 +46,13 @@ export default function Checkin() {
   const [context, setContext] = useState('');
   const [unexpected, setUnexpected] = useState<string>();
   const [answered, setAnswered] = useState<string | null>(null);
+  const [saved, setSaved] = useState<{ entryId: string; promptId?: string }>();
+  const [undone, setUndone] = useState(false);
 
   const states = [...config.states, ...FIXED_STATES];
   const answer = (state: string) => {
     if (prompt) answerPrompt(prompt.id, state);
-    addEntry(
+    const entryId = addEntry(
       'momentanea',
       {
         estado: state,
@@ -62,7 +67,18 @@ export default function Checkin() {
       },
       who === ME ? 'pessoa' : 'apoiador',
     );
+    setSaved({ entryId, promptId: prompt?.id });
+    if (config.confirmSound) {
+      player.seekTo(0);
+      player.play();
+    }
     setAnswered(state);
+  };
+
+  const undo = () => {
+    if (!saved) return;
+    undoEntry(saved.entryId, saved.promptId);
+    setUndone(true);
   };
 
   const later = () => {
@@ -73,9 +89,19 @@ export default function Checkin() {
   if (answered) {
     return (
       <Screen>
-        <T variant="h1">Registrado</T>
-        <T>Você respondeu: {answered}.</T>
-        {answered === NEEDS_SUPPORT && <SupportCard />}
+        {undone ? (
+          <>
+            <T variant="h1">Desfeito</T>
+            <T>O registro foi desfeito. Se era uma pergunta, ela volta a ficar pendente.</T>
+          </>
+        ) : (
+          <>
+            <T variant="h1">Registrado</T>
+            <T>Você respondeu: {answered}.</T>
+            {answered === NEEDS_SUPPORT && <SupportCard />}
+            <Button label="Desfazer este registro" variant="secondary" onPress={undo} />
+          </>
+        )}
         <Button label="Voltar ao início" onPress={() => goBack()} />
       </Screen>
     );
@@ -117,7 +143,7 @@ export default function Checkin() {
           <ChoiceList options={['Sim', 'Não', 'Não sei']} value={unexpected} onChange={setUnexpected} />
         </>
       )}
-      <T variant="h3">Toque em uma opção para registrar</T>
+      <T variant="h3" level={2}>Toque em uma opção para registrar</T>
       {supporterReady && (
         <>
           <T variant="bodyBold">Quem está respondendo?</T>

@@ -45,6 +45,8 @@ export type Config = {
   supporterCanSee: boolean;
   /** Pergunta "algo inesperado aconteceu?" em cada pergunta momentânea (um toque a mais). Desligado por padrão. */
   contextoMomento: boolean;
+  /** Som curto ao registrar uma resposta na tela de pergunta. Desligado por padrão. */
+  confirmSound: boolean;
 };
 
 export const FIXED_STATES = ['Neutro', 'Preciso de pausa', 'Prefiro não responder'] as const;
@@ -84,6 +86,7 @@ export const defaultConfig: Config = {
   stateIcons: {},
   supporterCanSee: false,
   contextoMomento: false,
+  confirmSound: false,
 };
 
 export const CONSENT_VERSION = 'rascunho-2026-12';
@@ -146,7 +149,10 @@ type Store = Data & {
   updateConfig: (patch: Partial<Config>) => void;
   addPrompt: (trigger: Trigger) => void;
   answerPrompt: (id: string, answer: string) => void;
-  addEntry: (kind: EntryKind, data: Entry['data'], by?: Entry['by']) => void;
+  /** Devolve o id do registro, para permitir desfazer logo depois. */
+  addEntry: (kind: EntryKind, data: Entry['data'], by?: Entry['by']) => string;
+  /** Desfaz um registro recém-feito e, se ele respondeu uma pergunta, a pergunta volta a ficar pendente. */
+  undoEntry: (entryId: string, promptId?: string) => void;
   setPaused: (paused: boolean) => void;
   setMeta: (patch: Partial<Meta>) => void;
   setPlan: (plan: Data['plan']) => void;
@@ -207,13 +213,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
           ...d,
           prompts: d.prompts.map((p) => (p.id === id ? { ...p, answer, answeredAt: Date.now() } : p)),
         })),
-      addEntry: (kind, entryData, by = 'pessoa') =>
+      addEntry: (kind, entryData, by = 'pessoa') => {
+        const id = newId();
         update((d) => ({
           ...d,
-          entries: [
-            ...d.entries,
-            { id: newId(), kind, at: Date.now(), by, data: entryData, configVersion: d.configChanges.length },
-          ],
+          entries: [...d.entries, { id, kind, at: Date.now(), by, data: entryData, configVersion: d.configChanges.length }],
+        }));
+        return id;
+      },
+      undoEntry: (entryId, promptId) =>
+        update((d) => ({
+          ...d,
+          entries: d.entries.filter((e) => e.id !== entryId),
+          prompts: promptId
+            ? d.prompts.map((p) => (p.id === promptId ? { ...p, answer: undefined, answeredAt: undefined } : p))
+            : d.prompts,
         })),
       // Pedido de saída é definitivo: não dá para retomar depois dele.
       setPaused: (paused) =>

@@ -36,6 +36,7 @@ function Navigator() {
         <Stack.Screen name="consent" options={{ title: 'Consentimento' }} />
         <Stack.Screen name="privacy" options={{ title: 'Privacidade' }} />
         <Stack.Screen name="demo" options={{ title: 'Demonstração' }} />
+        <Stack.Screen name="help" options={{ title: 'Ajuda' }} />
         <Stack.Screen name="watch" options={{ title: 'Relógio (simulação)' }} />
       </Stack>
     </>

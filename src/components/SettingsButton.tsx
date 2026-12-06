@@ -38,7 +38,7 @@ function HeaderButton({ label, a11yLabel, to }: { label: string; a11yLabel: stri
 export function HeaderActions() {
   return (
     <View style={styles.row}>
-      <HeaderButton label="Estado" a11yLabel="Como estou agora" to="/checkin" />
+      <HeaderButton label="Estado" a11yLabel="Estado: como estou agora" to="/checkin" />
       <HeaderButton label="Episódio" a11yLabel="Registrar episódio" to="/episode" />
       <HeaderButton label="Ajustes" a11yLabel="Ajustes" to="/setup" />
     </View>

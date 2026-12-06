@@ -106,7 +106,7 @@ export default function Watch() {
       </View>
 
       <Card>
-        <T variant="h3">Sobre esta tela</T>
+        <T variant="h3" level={2}>Sobre esta tela</T>
         <T muted>
           Simulação do relógio dentro do celular. A versão para relógio de verdade fica para a próxima etapa.
         </T>

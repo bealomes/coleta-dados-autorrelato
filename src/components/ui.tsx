@@ -11,15 +11,19 @@ export function T({
   color,
   children,
   style,
+  level: levelOverride,
 }: {
   variant?: keyof typeof type;
   muted?: boolean;
   color?: string;
   children: ReactNode;
   style?: TextStyle;
+  /** Nível do título para leitores de tela, quando diferente do visual (ex.: h3 visual dentro de h1 direto). */
+  level?: 1 | 2 | 3;
 }) {
   const { colors } = useStore();
-  const level = variant === 'h1' ? 1 : variant === 'h2' ? 2 : variant === 'h3' ? 3 : undefined;
+  const derived = variant === 'h1' ? 1 : variant === 'h2' ? 2 : variant === 'h3' ? 3 : undefined;
+  const level = levelOverride ?? derived;
   return (
     <Text role={level ? 'heading' : undefined} aria-level={level} style={[type[variant], { color: color ?? (muted ? colors.textMuted : colors.text) }, style]}>
       {children}
@@ -82,6 +86,7 @@ export function Toggle({ label, value, onChange }: { label: string; value: boole
       accessibilityRole="switch"
       accessibilityLabel={label}
       accessibilityState={{ checked: value }}
+      aria-checked={value}
       onPress={() => onChange(!value)}
       onFocus={() => setFocused(true)}
       onBlur={() => setFocused(false)}
@@ -217,11 +222,14 @@ export function Screen({ children, alert }: { children: ReactNode; alert?: React
   const { colors } = useStore();
   return (
     <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.flex, { backgroundColor: colors.bg }]}>
-      {alert && <View style={styles.alertSlot}>{alert}</View>}
-      <StateChip />
-      <ScrollView contentContainerStyle={styles.content}>
-        <View style={styles.inner}>{children}</View>
-      </ScrollView>
+      {/* Tudo que é conteúdo da tela fica dentro do <main>; só o cabeçalho do sistema fica de fora. */}
+      <View role="main" style={styles.flex}>
+        {alert && <View style={styles.alertSlot}>{alert}</View>}
+        <StateChip />
+        <ScrollView contentContainerStyle={styles.content}>
+          <View style={styles.inner}>{children}</View>
+        </ScrollView>
+      </View>
     </SafeAreaView>
   );
 }

@@ -192,7 +192,17 @@ O protótipo oferece, além da paleta sálvia desta especificação, azul acinze
 - [x] Contorno de foco visível (2 px) em todos os controles.
 - [x] Alvo de toque com no mínimo 44 x 44 px no celular.
 - [x] Respeito às configurações de sistema de tamanho de texto (texto escalável no celular, zoom do navegador na web), redução de movimento (sem animações) e tema.
+- [x] Interruptores com estado no web (`aria-checked`), conferido com axe-core no build web.
+- [x] Nome acessível dos blocos e botões contém o texto visível (ícones decorativos escondidos do leitor de tela).
+- [x] Conteúdo da tela dentro de `<main>`; títulos em ordem (h1, h2, h3).
+- [x] Desfazer logo após um registro (GAIA G20) e tela de ajuda com explicações curtas (GAIA G25).
+- [x] Som de confirmação opcional, desligado por padrão (GAIA G27).
+- [ ] Cabeçalho do sistema (Expo Router) fora de `<main>`: alerta moderado do axe, depende do cabeçalho nativo.
+- [ ] Botões do cabeçalho não encostam na borda em 390 px (no build web, "Ajustes" fica colado na borda).
 - [ ] Textos revisados para linguagem literal e direta (revisão com adultos autistas pendente).
+- [ ] Teste com VoiceOver e TalkBack em aparelho real.
+
+Conferência com o GAIA (gaia.wiki.br; Britto e Pizzolato, 2016): 28 recomendações G01 a G28 para sites de crianças autistas. O app atende a boa parte, mas não foi feito para crianças. Os itens G08 (modo de leitura), G05 (escolha de fonte) e G16 (outras mídias) não foram atendidos; G15, G21 não se aplicam.
 
 ## 8. Base de evidência e limites
 

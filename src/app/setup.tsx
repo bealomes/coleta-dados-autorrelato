@@ -15,6 +15,8 @@ const MIN_INTERVAL_FLOOR = 30;
 const list = (s: string) => s.split(',').map((x) => x.trim()).filter(Boolean);
 
 const THEMES = { 'Seguir o sistema': 'system', Claro: 'light', Escuro: 'dark' } as const;
+const FONTS = { 'Atkinson Hyperlegible': 'atkinson', 'Fonte do sistema': 'sistema' } as const;
+const TEXT_SIZES = { Normal: 'normal', Grande: 'grande', 'Muito grande': 'muito-grande' } as const;
 const CHANNELS: Record<string, Channel> = { Relógio: 'relogio', Celular: 'celular', 'Os dois': 'ambos' };
 const nameOf = <V,>(m: Record<string, V>, v: V) => Object.keys(m).find((k) => m[k] === v);
 
@@ -155,6 +157,19 @@ export default function Setup() {
           onChange={(v) => updateConfig({ theme: THEMES[v as keyof typeof THEMES] })}
         />
         <Toggle label="Reduzir cor" value={config.reduceColor} onChange={(v) => updateConfig({ reduceColor: v })} />
+        <T variant="bodyBold">Fonte do texto</T>
+        <ChoiceList
+          options={Object.keys(FONTS)}
+          value={nameOf(FONTS, config.font)}
+          onChange={(v) => updateConfig({ font: FONTS[v as keyof typeof FONTS] })}
+        />
+        <T variant="bodyBold">Tamanho do texto</T>
+        <ChoiceList
+          options={Object.keys(TEXT_SIZES)}
+          value={nameOf(TEXT_SIZES, config.textSize)}
+          onChange={(v) => updateConfig({ textSize: TEXT_SIZES[v as keyof typeof TEXT_SIZES] })}
+        />
+        <Toggle label="Modo leitura (só texto, sem ícones)" value={config.readingMode} onChange={(v) => updateConfig({ readingMode: v })} />
       </Card>
 
       <Card>

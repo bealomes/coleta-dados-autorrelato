@@ -1,12 +1,11 @@
 import { StyleSheet, Text, View } from 'react-native';
 import { withIcon } from '../logic';
 import { useStore } from '../store';
-import { type } from '../theme';
 
 /** Último estado registrado, sempre visível abaixo do cabeçalho. */
 export function StateChip() {
-  const { config, entries, colors } = useStore();
-  if (!config.setupDone) return null;
+  const { type, config, entries, colors } = useStore();
+  if (!config.setupDone || config.readingMode) return null;
   const last = entries.filter((e) => e.kind === 'momentanea').at(-1);
   const state = last ? String(last.data.estado) : undefined;
   const time = last ? new Date(last.at).toLocaleTimeString('pt-BR', { timeStyle: 'short' }) : '';

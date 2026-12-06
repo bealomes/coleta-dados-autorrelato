@@ -2,7 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useState, type ComponentProps } from 'react';
 import { Pressable, StyleSheet, Text, View, useWindowDimensions } from 'react-native';
 import { useStore } from '../store';
-import { MAX_TEXT_WIDTH, MIN_TOUCH, type } from '../theme';
+import { MAX_TEXT_WIDTH, MIN_TOUCH } from '../theme';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -21,7 +21,7 @@ type Props = {
 
 /** Botão em bloco com ícone e nome sempre escritos; o ícone ajuda, nunca substitui o texto. */
 export function Tile({ icon, glyph, label, note, onPress, tone = 'default', wide }: Props) {
-  const { colors } = useStore();
+  const { type, colors, config } = useStore();
   const { width } = useWindowDimensions();
   const [focused, setFocused] = useState(false);
   const primary = tone === 'primary';
@@ -29,8 +29,8 @@ export function Tile({ icon, glyph, label, note, onPress, tone = 'default', wide
   // Duas colunas no celular, três quando há espaço.
   const columns = Math.min(width, MAX_TEXT_WIDTH + 32) >= 480 ? 3 : 2;
   const size = wide ? undefined : ({ width: columns === 3 ? '31%' : '48%', aspectRatio: 1 } as const);
-  // Sem ícone nem símbolo, o bloco é só o nome, centralizado.
-  const hasIcon = !!glyph || !!icon;
+  // Sem ícone nem símbolo (ou no modo leitura), o bloco é só o nome, centralizado.
+  const hasIcon = !config.readingMode && (!!glyph || !!icon);
 
   return (
     <Pressable

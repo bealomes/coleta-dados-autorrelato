@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { alerts, getColors, presets, type PresetId, type ThemeName } from './theme';
+import { alerts, getColors, getType, presets, type, type PresetId, type ThemeName } from './theme';
 
 // Contraste WCAG 2.x entre duas cores "#RRGGBB".
 const lum = (hex: string) => {
@@ -48,3 +48,25 @@ for (const [id, byTheme] of Object.entries(presets)) {
     });
   }
 }
+
+describe('getType (fonte e tamanho do texto)', () => {
+  test('padrão mantém a escala original', () => {
+    const t = getType();
+    expect(t.body).toEqual({ fontFamily: type.body.fontFamily, fontSize: 16, lineHeight: 26 });
+    expect(t.h1.fontFamily).toBe(type.h1.fontFamily);
+  });
+
+  test('tamanho escala fonte e entrelinha', () => {
+    const t = getType('atkinson', 'muito-grande');
+    expect(t.body.fontSize).toBe(Math.round(16 * 1.3));
+    expect(t.body.lineHeight).toBe(Math.round(26 * 1.3));
+  });
+
+  test('fonte do sistema tira a família e usa negrito por peso', () => {
+    const t = getType('sistema');
+    expect(t.body.fontFamily).toBeUndefined();
+    expect(t.bodyBold.fontFamily).toBeUndefined();
+    expect(t.bodyBold.fontWeight).toBe('700');
+    expect(t.wordmark.fontFamily).toBe(type.wordmark.fontFamily);
+  });
+});

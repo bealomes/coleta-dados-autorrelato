@@ -6,10 +6,9 @@ import { StatusBar } from 'expo-status-bar';
 import { HeaderActions } from '../components/SettingsButton';
 import { useScheduler } from '../scheduler';
 import { StoreProvider, useStore } from '../store';
-import { type } from '../theme';
 
 function Navigator() {
-  const { colors, themeName, config } = useStore();
+  const { type, colors, themeName, config } = useStore();
   useScheduler();
   return (
     <>
@@ -19,6 +18,8 @@ function Navigator() {
           animation: 'none',
           // Episódio e Ajustes sempre à mão, menos na própria tela de ajustes.
           headerRight: config.setupDone ? () => <HeaderActions /> : undefined,
+          // Com texto maior os três botões ocupam o cabeçalho todo; o título sai (cada tela tem o seu).
+          headerTitle: config.textSize === 'normal' ? undefined : () => null,
           headerStyle: { backgroundColor: colors.bg },
           headerTintColor: colors.text,
           headerTitleStyle: { fontFamily: type.h3.fontFamily, fontSize: type.h3.fontSize },

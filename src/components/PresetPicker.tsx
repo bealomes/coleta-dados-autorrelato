@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useStore } from '../store';
-import { MIN_TOUCH, PRESET_NAMES, presets, type, type PresetId } from '../theme';
+import { MIN_TOUCH, PRESET_NAMES, presets, type PresetId } from '../theme';
 
 /** Escolha de paleta. A amostra mostra as cores do tema atual; a seleção tem marca e borda grossa. */
 export function PresetPicker() {
-  const { colors, themeName, config, updateConfig } = useStore();
+  const { type, colors, themeName, config, updateConfig } = useStore();
   const [focus, setFocus] = useState<PresetId | null>(null);
   return (
     <View accessibilityRole="radiogroup" style={styles.list}>

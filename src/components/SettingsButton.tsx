@@ -2,10 +2,10 @@ import { router, type Href } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useStore } from '../store';
-import { MIN_TOUCH, type } from '../theme';
+import { MIN_TOUCH } from '../theme';
 
 function HeaderButton({ label, a11yLabel, to }: { label: string; a11yLabel: string; to: Href }) {
-  const { colors } = useStore();
+  const { type, colors } = useStore();
   const [focused, setFocused] = useState(false);
   return (
     <Pressable
@@ -17,7 +17,7 @@ function HeaderButton({ label, a11yLabel, to }: { label: string; a11yLabel: stri
       style={{
         minHeight: MIN_TOUCH,
         minWidth: MIN_TOUCH,
-        paddingHorizontal: 12,
+        paddingHorizontal: 8,
         justifyContent: 'center',
         borderRadius: 8,
         borderWidth: 1.5,
@@ -45,4 +45,4 @@ export function HeaderActions() {
   );
 }
 
-const styles = StyleSheet.create({ row: { flexDirection: 'row', gap: 8 } });
+const styles = StyleSheet.create({ row: { flexDirection: 'row', gap: 6, paddingRight: 12 } });

@@ -198,11 +198,13 @@ O protótipo oferece, além da paleta sálvia desta especificação, azul acinze
 - [x] Desfazer logo após um registro (GAIA G20) e tela de ajuda com explicações curtas (GAIA G25).
 - [x] Som de confirmação opcional, desligado por padrão (GAIA G27).
 - [ ] Cabeçalho do sistema (Expo Router) fora de `<main>`: alerta moderado do axe, depende do cabeçalho nativo.
-- [ ] Botões do cabeçalho não encostam na borda em 390 px (no build web, "Ajustes" fica colado na borda).
+- [x] Botões do cabeçalho com folga de 12 px da borda em 360 e 390 px; com texto maior o título do cabeçalho sai e os botões continuam inteiros.
+- [x] Fonte (Atkinson ou do sistema), tamanho do texto (normal, grande, muito grande) e modo leitura (só texto, sem ícones, símbolo nem indicador de estado) nos Ajustes (GAIA G05 e G08).
+- [x] "Ouvir esta tela" na ajuda e no consentimento, com `expo-speech` (GAIA G15 e G16). Não foi ouvido nem testado em aparelho; na web depende das vozes do navegador.
 - [ ] Textos revisados para linguagem literal e direta (revisão com adultos autistas pendente).
 - [ ] Teste com VoiceOver e TalkBack em aparelho real.
 
-Conferência com o GAIA (gaia.wiki.br; Britto e Pizzolato, 2016): 28 recomendações G01 a G28 para sites de crianças autistas. O app atende a boa parte, mas não foi feito para crianças. Os itens G08 (modo de leitura), G05 (escolha de fonte) e G16 (outras mídias) não foram atendidos; G15, G21 não se aplicam.
+Conferência com o GAIA (gaia.wiki.br; Britto e Pizzolato, 2016): 28 recomendações G01 a G28 para sites de crianças autistas. O app atende a boa parte, mas não foi feito para crianças. G05 (fonte e tamanho), G08 (modo leitura) e G16 (texto também em áudio) passaram a ser atendidos; G16 não inclui vídeo nem imagens extras. Seguem parciais: G04 (ícones concretos), G06 (volume próprio), G07 (quantidade de elementos), G10 (Início ainda tem muitos blocos), G24 e G25 (sem indicador de localização). G21 não se aplica.
 
 ## 8. Base de evidência e limites
 

@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { AlertBanner } from '../components/AlertBanner';
 import { Halo } from '../components/Halo';
+import { ListenButton } from '../components/ListenButton';
 import { Button, Card, Screen, T, Toggle } from '../components/ui';
 import { CONSENT_VERSION, useStore } from '../store';
 
@@ -30,6 +31,7 @@ export default function Consent() {
       </View>
       <T variant="h1">Antes de começar</T>
       <T variant="caption" muted>Texto provisório do protótipo, versão {CONSENT_VERSION}.</T>
+      <ListenButton text={POINTS.join(' ')} />
       <Card>
         {POINTS.map((p) => (
           <T key={p}>• {p}</T>

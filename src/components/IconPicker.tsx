@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { STATE_ICONS, useStore } from '../store';
-import { MIN_TOUCH, type } from '../theme';
+import { MIN_TOUCH } from '../theme';
 
 /** Escolha do ícone de um estado. O nome do estado continua sempre escrito ao lado; o ícone só ajuda. */
 export function IconPicker({ label, value, onChange }: { label: string; value?: string; onChange: (icon: string | undefined) => void }) {
-  const { colors } = useStore();
+  const { type, colors } = useStore();
   const [focus, setFocus] = useState<string | null>(null);
   const options = [undefined, ...STATE_ICONS];
   return (

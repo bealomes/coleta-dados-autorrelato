@@ -30,7 +30,7 @@ export default function Home() {
   return (
     <Screen alert={alert}>
       <View style={styles.brand}>
-        <Halo size={40} />
+        {!config.readingMode && <Halo size={40} />}
         <T variant="wordmark">Halo</T>
       </View>
 

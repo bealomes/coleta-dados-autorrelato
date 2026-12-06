@@ -1,3 +1,4 @@
+import { ListenButton } from '../components/ListenButton';
 import { Button, Card, Screen, T } from '../components/ui';
 import { goBack } from '../nav';
 
@@ -38,6 +39,7 @@ export default function Help() {
     <Screen>
       <T variant="h1">Ajuda</T>
       <T muted>Explicações curtas. Para dúvidas sobre o estudo, fale com a pesquisadora responsável.</T>
+      <ListenButton text={SECTIONS.map((s) => `${s.title}. ${s.text}`).join(' ')} />
       {SECTIONS.map((s) => (
         <Card key={s.title}>
           <T variant="h2">{s.title}</T>

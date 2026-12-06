@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
 import { canResume, diffConfig, logPause, splitDue, type ConfigChange, type Pause, type Slot } from './logic';
-import { getColors, type Colors, type PresetId, type ThemeName } from './theme';
+import { getColors, getType, type Colors, type FontChoice, type PresetId, type TextSize, type ThemeName } from './theme';
 
 export type Channel = 'relogio' | 'celular' | 'ambos';
 
@@ -47,6 +47,12 @@ export type Config = {
   contextoMomento: boolean;
   /** Som curto ao registrar uma resposta na tela de pergunta. Desligado por padrão. */
   confirmSound: boolean;
+  /** Fonte do texto (GAIA G05). */
+  font: FontChoice;
+  /** Tamanho do texto, em cima do tamanho do sistema (GAIA G05). */
+  textSize: TextSize;
+  /** Modo leitura: tira ícones, símbolo e indicador de estado, deixando só o texto (GAIA G08). */
+  readingMode: boolean;
 };
 
 export const FIXED_STATES = ['Neutro', 'Preciso de pausa', 'Prefiro não responder'] as const;
@@ -87,6 +93,9 @@ export const defaultConfig: Config = {
   supporterCanSee: false,
   contextoMomento: false,
   confirmSound: false,
+  font: 'atkinson',
+  textSize: 'normal',
+  readingMode: false,
 };
 
 export const CONSENT_VERSION = 'rascunho-2026-12';
@@ -145,6 +154,8 @@ const fresh = (): Data => ({
 
 type Store = Data & {
   colors: Colors;
+  /** Escala tipográfica com a fonte e o tamanho escolhidos. */
+  type: ReturnType<typeof getType>;
   themeName: ThemeName;
   updateConfig: (patch: Partial<Config>) => void;
   addPrompt: (trigger: Trigger) => void;
@@ -196,6 +207,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       ...data,
       themeName,
       colors: getColors(themeName, data.config.reduceColor, data.config.palette),
+      type: getType(data.config.font, data.config.textSize),
       updateConfig: (patch) =>
         update((d) => {
           const changes = diffConfig(d.config, patch);

@@ -3,7 +3,7 @@ import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextStyl
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { StateChip } from './StateChip';
 import { useStore } from '../store';
-import { MAX_TEXT_WIDTH, MIN_TOUCH, type } from '../theme';
+import { MAX_TEXT_WIDTH, MIN_TOUCH, type TypeVariant } from '../theme';
 
 export function T({
   variant = 'body',
@@ -13,7 +13,7 @@ export function T({
   style,
   level: levelOverride,
 }: {
-  variant?: keyof typeof type;
+  variant?: TypeVariant;
   muted?: boolean;
   color?: string;
   children: ReactNode;
@@ -21,7 +21,7 @@ export function T({
   /** Nível do título para leitores de tela, quando diferente do visual (ex.: h3 visual dentro de h1 direto). */
   level?: 1 | 2 | 3;
 }) {
-  const { colors } = useStore();
+  const { type, colors } = useStore();
   const derived = variant === 'h1' ? 1 : variant === 'h2' ? 2 : variant === 'h3' ? 3 : undefined;
   const level = levelOverride ?? derived;
   return (
@@ -45,7 +45,7 @@ export function Button({
   selected?: boolean;
   hint?: string;
 }) {
-  const { colors } = useStore();
+  const { type, colors } = useStore();
   const [focused, setFocused] = useState(false);
   const primary = variant === 'primary';
   return (
@@ -174,7 +174,7 @@ export function Field({
   error?: string;
   multiline?: boolean;
 }) {
-  const { colors } = useStore();
+  const { type, colors } = useStore();
   const [focused, setFocused] = useState(false);
   const err = colors.alert[3];
   return (

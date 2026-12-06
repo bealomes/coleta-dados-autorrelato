@@ -142,5 +142,25 @@ export const type = {
   wordmark: { fontFamily: 'Nunito_600SemiBold', fontSize: 22, lineHeight: 28 },
 } satisfies Record<string, TextStyle>;
 
+export type TypeVariant = keyof typeof type;
+
+/** Fonte do texto: Atkinson Hyperlegible (padrão) ou a fonte do sistema (GAIA G05). */
+export type FontChoice = 'atkinson' | 'sistema';
+/** Tamanho do texto, em cima do tamanho do sistema (GAIA G05). */
+export type TextSize = 'normal' | 'grande' | 'muito-grande';
+export const TEXT_SCALE: Record<TextSize, number> = { normal: 1, grande: 1.15, 'muito-grande': 1.3 };
+
+/** Escala tipográfica com a fonte e o tamanho escolhidos pela pessoa. O wordmark mantém a Nunito. */
+export function getType(font: FontChoice = 'atkinson', size: TextSize = 'normal'): Record<keyof typeof type, TextStyle> {
+  const k = TEXT_SCALE[size];
+  const entries = (Object.keys(type) as (keyof typeof type)[]).map((name) => {
+    const s = type[name];
+    const family: TextStyle =
+      font === 'atkinson' || name === 'wordmark' ? { fontFamily: s.fontFamily } : s.fontFamily === FONT_BOLD ? { fontWeight: '700' } : {};
+    return [name, { ...family, fontSize: Math.round(s.fontSize * k), lineHeight: Math.round(s.lineHeight * k) }] as const;
+  });
+  return Object.fromEntries(entries) as Record<keyof typeof type, TextStyle>;
+}
+
 export const MIN_TOUCH = 44;
 export const MAX_TEXT_WIDTH = 560; // cerca de 70 caracteres em corpo 16

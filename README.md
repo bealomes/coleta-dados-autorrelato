@@ -71,7 +71,7 @@ Cap. 7:
 - Nome opcional na configuração, usado na saudação. O botão "Ajustes" fica no cabeçalho de todas
   as telas e reabre a configuração para editar o que foi respondido.
 - Nenhuma animação de navegação; o símbolo é estático. Som e vibração só valem para os avisos do sistema e ficam desligados por padrão.
-- Início com a ação principal em destaque e blocos quadrados com ícone e nome (`Tile`), agrupados em "Registrar" e "Meu espaço"; ícones do Ionicons (`@expo/vector-icons`).
+- Início com a ação principal em destaque e blocos quadrados com ícone e nome (`Tile`), agrupados em "Registrar" e "Meu espaço"; ícones do Ionicons (`@expo/vector-icons`). Na tela "Como você está agora?", os estados mostram só o nome, a menos que a pessoa escolha um símbolo nos Ajustes.
 - Botões "Episódio" e "Ajustes" fixos no cabeçalho; o último estado registrado aparece em todas as telas.
 - Perguntas fixas e sorteadas, planejadas dentro das janelas permitidas; depois de um episódio de intensidade "Muito", 2 horas sem perguntas e só um registro de um toque.
 - Consentimento antes da configuração, log de mudanças com valores, revisão a cada 14 dias, log de pausas, controle do apoiador.

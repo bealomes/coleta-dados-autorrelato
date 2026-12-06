@@ -29,6 +29,8 @@ export function Tile({ icon, glyph, label, note, onPress, tone = 'default', wide
   // Duas colunas no celular, três quando há espaço.
   const columns = Math.min(width, MAX_TEXT_WIDTH + 32) >= 480 ? 3 : 2;
   const size = wide ? undefined : ({ width: columns === 3 ? '31%' : '48%', aspectRatio: 1 } as const);
+  // Sem ícone nem símbolo, o bloco é só o nome, centralizado.
+  const hasIcon = !!glyph || !!icon;
 
   return (
     <Pressable
@@ -39,7 +41,7 @@ export function Tile({ icon, glyph, label, note, onPress, tone = 'default', wide
       onBlur={() => setFocused(false)}
       style={({ pressed }) => [
         styles.tile,
-        wide ? styles.wide : styles.square,
+        wide ? styles.wide : hasIcon ? styles.square : styles.squareText,
         size,
         {
           backgroundColor: primary ? colors.primary : colors.surface,
@@ -52,13 +54,15 @@ export function Tile({ icon, glyph, label, note, onPress, tone = 'default', wide
         },
       ]}
     >
-      <View style={[styles.iconBox, { backgroundColor: primary ? colors.onPrimary : colors.bg, borderColor: primary ? colors.onPrimary : colors.borderInput }]}>
-        {glyph ? (
-          <Text style={[type.h2, { color: colors.primary }]}>{glyph}</Text>
-        ) : (
-          <Ionicons name={icon ?? 'ellipse-outline'} size={28} color={colors.primary} />
-        )}
-      </View>
+      {hasIcon && (
+        <View style={[styles.iconBox, { backgroundColor: primary ? colors.onPrimary : colors.bg, borderColor: primary ? colors.onPrimary : colors.borderInput }]}>
+          {glyph ? (
+            <Text style={[type.h2, { color: colors.primary }]}>{glyph}</Text>
+          ) : (
+            <Ionicons name={icon ?? 'ellipse-outline'} size={28} color={colors.primary} />
+          )}
+        </View>
+      )}
       <View style={wide ? styles.wideText : undefined}>
         <Text style={[type.bodyBold, { color: fg }, !wide && styles.center]}>{label}</Text>
         {note && <Text style={[type.caption, { color: primary ? colors.onPrimary : colors.textMuted }, !wide && styles.center]}>{note}</Text>}
@@ -76,6 +80,7 @@ const styles = StyleSheet.create({
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
   tile: { borderRadius: 16, borderWidth: 1.5, minHeight: MIN_TOUCH, padding: 12 },
   square: { alignItems: 'center', justifyContent: 'flex-start', paddingTop: 24, gap: 10 },
+  squareText: { alignItems: 'center', justifyContent: 'center', padding: 12 },
   wide: { flexDirection: 'row', alignItems: 'center', gap: 16, paddingVertical: 16 },
   wideText: { flex: 1 },
   iconBox: { width: 52, height: 52, borderRadius: 14, borderWidth: 1.5, alignItems: 'center', justifyContent: 'center' },

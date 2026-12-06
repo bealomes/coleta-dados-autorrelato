@@ -1,6 +1,5 @@
 import { useLocalSearchParams } from 'expo-router';
-import Ionicons from '@expo/vector-icons/Ionicons';
-import { useState, type ComponentProps } from 'react';
+import { useState } from 'react';
 import { View } from 'react-native';
 import { SupportCard } from '../components/SupportCard';
 import { Tile, TileGrid } from '../components/Tile';
@@ -11,12 +10,6 @@ import { goBack } from '../nav';
 
 const ME = 'Eu';
 
-/** Ícone padrão dos estados fixos; os estados da pessoa usam o ícone escolhido nos Ajustes ou um círculo. */
-const STATE_DEFAULT_ICON: Record<string, ComponentProps<typeof Ionicons>['name']> = {
-  Neutro: 'remove-circle-outline',
-  'Preciso de pausa': 'pause-circle-outline',
-  'Prefiro não responder': 'chatbubble-outline',
-};
 const SENSES = ['Som', 'Luz', 'Toque', 'Cheiro', 'Movimento ao redor'] as const;
 const BASE = [
   { label: 'Sono', names: ['Ruim', 'Regular', 'Bom', 'Ótimo'] },
@@ -135,7 +128,6 @@ export default function Checkin() {
         {states.map((st) => (
           <Tile
             key={st}
-            icon={STATE_DEFAULT_ICON[st] ?? 'ellipse-outline'}
             glyph={config.stateIcons[st]}
             label={st}
             onPress={() => answer(st)}

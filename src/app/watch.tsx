@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Halo } from '../components/Halo';
 import { Button, Card, Screen, T } from '../components/ui';
 import { alertBorderWidth, withIcon } from '../logic';
-import { NEEDS_SUPPORT, useStore } from '../store';
+import { FIXED_STATES, NEEDS_SUPPORT, useStore } from '../store';
 import { getColors, MIN_TOUCH, type, type Colors, type Level } from '../theme';
 
 const FACE = 300;
@@ -20,16 +20,20 @@ function WatchButton({ label, onPress, c }: { label: string; onPress: () => void
   );
 }
 
+type WatchView = 'menu' | 'pergunta' | 'episodio' | 'apoio' | 'registrado';
+
 /** Simulação do relógio: sempre fundo musgo, poucas palavras, texto de 14 ou mais. */
 export default function Watch() {
-  const { config, paused, setPaused, addEntry } = useStore();
+  const { config, meta, paused, setPaused, addEntry } = useStore();
   const c = getColors('dark', config.reduceColor, config.palette);
-  const [view, setView] = useState<'menu' | 'pergunta' | 'episodio' | 'registrado'>('menu');
+  const [view, setView] = useState<WatchView>('menu');
   const [level, setLevel] = useState<Level | null>(null);
+  const leaving = !!meta.exitRequestedAt;
+  const states = [...config.states, ...FIXED_STATES];
 
   const answer = (state: string) => {
     addEntry('momentanea', { estado: state, gatilho: 'pessoa', dispositivo: 'relogio' });
-    setView('registrado');
+    setView(state === NEEDS_SUPPORT ? 'apoio' : 'registrado');
   };
 
   const logEpisode = (nome: string) => {
@@ -49,33 +53,50 @@ export default function Watch() {
             </Text>
           </View>
         ) : (
-          <Halo size={32} onDark />
+          <Halo size={28} onDark />
         )}
+
         {view === 'menu' && (
           <>
             {paused && <Text style={[type.caption, styles.center, { color: c.text }]}>Perguntas em pausa</Text>}
             <WatchButton c={c} label="Como estou" onPress={() => setView('pergunta')} />
             <WatchButton c={c} label="Episódio" onPress={() => setView('episodio')} />
-            <WatchButton c={c} label={paused ? 'Retomar' : 'Pausar'} onPress={() => setPaused(!paused)} />
+            {!leaving && <WatchButton c={c} label={paused ? 'Retomar' : 'Pausar'} onPress={() => setPaused(!paused)} />}
           </>
         )}
+
         {view === 'pergunta' && (
           <>
             <Text style={[type.caption, styles.center, { color: c.text }]}>Como você está?</Text>
-            <WatchButton c={c} label={withIcon(config.states[0] ?? 'Neutro', config.stateIcons)} onPress={() => answer(config.states[0] ?? 'Neutro')} />
-            <WatchButton c={c} label={NEEDS_SUPPORT} onPress={() => answer(NEEDS_SUPPORT)} />
-            <WatchButton c={c} label="Agora não" onPress={() => setView('menu')} />
+            <ScrollView style={styles.list} contentContainerStyle={styles.listInner}>
+              {states.map((s) => (
+                <WatchButton key={s} c={c} label={withIcon(s, config.stateIcons)} onPress={() => answer(s)} />
+              ))}
+              <WatchButton c={c} label="Agora não" onPress={() => setView('menu')} />
+            </ScrollView>
           </>
         )}
+
         {view === 'episodio' && (
           <>
             <Text style={[type.caption, styles.center, { color: c.text }]}>Que nome?</Text>
             {config.episodeLabels.slice(0, 2).map((n) => (
-              <WatchButton c={c} key={n} label={n} onPress={() => logEpisode(n)} />
+              <WatchButton key={n} c={c} label={n} onPress={() => logEpisode(n)} />
             ))}
             <WatchButton c={c} label="Voltar" onPress={() => setView('menu')} />
           </>
         )}
+
+        {view === 'apoio' && (
+          <>
+            <Text style={[type.caption, styles.center, { color: c.text }]}>Registrado. Estratégias no celular:</Text>
+            <Text style={[type.caption, styles.center, { color: c.text }]}>
+              {config.strategies.length > 0 ? config.strategies.slice(0, 2).join(' · ') : 'Nenhuma cadastrada'}
+            </Text>
+            <WatchButton c={c} label="Início" onPress={() => setView('menu')} />
+          </>
+        )}
+
         {view === 'registrado' && (
           <>
             <Text style={[type.caption, styles.center, { color: c.text }]}>Registrado.</Text>
@@ -115,8 +136,11 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 6,
     padding: 24,
+    overflow: 'hidden',
   },
   center: { textAlign: 'center' },
+  list: { width: '100%', maxHeight: 200 },
+  listInner: { alignItems: 'center', gap: 6, paddingVertical: 4 },
   wbtn: {
     minHeight: MIN_TOUCH,
     minWidth: 150,

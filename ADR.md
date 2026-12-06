@@ -202,3 +202,27 @@ decisão.
   para "Agora não". O ícone escolhido pela pessoa (`stateIcons`) vale no lugar do padrão (`glyph`).
   Os detalhes opcionais continuam acima dos estados, porque tocar num estado já registra.
 - **Local:** `src/components/Tile.tsx`, `src/app/index.tsx`, `src/app/demo.tsx`, `src/app/checkin.tsx`.
+
+## ADR-017: conferência do Cap. 7 e correções de privacidade e de regras
+
+- **Data:** 2026-12-06
+- **Contexto:** a análise do PDF do Cap. 7 (págs. 97 a 107) contra o código mostrou divergências.
+- **Decisão:**
+  - A exportação deixa de incluir o nome do apoiador (`config.supporter`), que é dado de terceiro.
+  - O apoiador só registra episódio ou resposta em nome da pessoa com o termo aceito
+    (`meta.supporterTermAt`). Sem o termo, a opção não aparece e um aviso explica o motivo.
+  - Pedido de saída é definitivo: `setPaused` não aceita retomar depois de `exitRequestedAt`
+    (regra pura em `canResume`, testada). Ao pedir saída, o app pausa e o Início mostra um cartão.
+  - O relógio lista todos os estados (rolagem dentro do mostrador) e, ao tocar em "Preciso de
+    pausa", mostra as estratégias cadastradas (Quadro 13, regra de sofrimento intenso).
+  - Botão "Estado" fixo no cabeçalho, ao lado de "Episódio" e "Ajustes" (7.4.1: o botão iniciado
+    pela pessoa fica sempre disponível).
+  - Os Ajustes perguntam "O apoiador pode ver meus registros" logo abaixo do campo do apoiador
+    (7.5.1: quem pode ver os dados faz parte da configuração inicial).
+- **Consequências:** `supporterCanSee` continua sem efeito prático, porque o protótipo roda num
+  aparelho só e não há visão do apoiador. Fica como limitação até existir sincronização.
+  "Adiar" na crise (Quadro 13) ainda descarta as perguntas planejadas na janela de 2 horas, em vez
+  de adiá-las; a decisão sobre isso ainda é da autora.
+- **Local:** `src/exportData.ts`, `src/app/episode.tsx`, `src/app/checkin.tsx`, `src/app/privacy.tsx`,
+  `src/app/index.tsx`, `src/app/watch.tsx`, `src/app/setup.tsx`, `src/components/SettingsButton.tsx`,
+  `src/store.tsx`, `src/logic.ts`.

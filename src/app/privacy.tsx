@@ -6,7 +6,7 @@ const fmt = (t: number) => new Date(t).toLocaleString('pt-BR', { dateStyle: 'sho
 
 /** Quem pode ver os dados, controle do apoiador e pedidos de saída ou exclusão. */
 export default function Privacy() {
-  const { config, meta, updateConfig, setMeta } = useStore();
+  const { config, meta, updateConfig, setMeta, setPaused } = useStore();
   const [confirmRevoke, setConfirmRevoke] = useState(false);
 
   return (
@@ -66,9 +66,16 @@ export default function Privacy() {
         <T variant="h2">Sair do estudo ou apagar dados</T>
         <T muted>Você pode pedir a qualquer momento, sem explicar. Neste protótipo o pedido fica registrado e vai junto na exportação; nada é apagado sozinho.</T>
         {meta.exitRequestedAt ? (
-          <T>Pedido de saída registrado em {fmt(meta.exitRequestedAt)}.</T>
+          <T>Pedido de saída registrado em {fmt(meta.exitRequestedAt)}. Nenhuma pergunta será enviada.</T>
         ) : (
-          <Button label="Pedir para sair do estudo" variant="secondary" onPress={() => setMeta({ exitRequestedAt: Date.now() })} />
+          <Button
+            label="Pedir para sair do estudo"
+            variant="secondary"
+            onPress={() => {
+              setMeta({ exitRequestedAt: Date.now() });
+              setPaused(true);
+            }}
+          />
         )}
         {meta.deletionRequestedAt ? (
           <T>Pedido de exclusão registrado em {fmt(meta.deletionRequestedAt)}.</T>

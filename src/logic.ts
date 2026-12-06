@@ -89,6 +89,11 @@ export function canAsk(now: Date, rules: AskRules, sentTimes: number[]): AskDeci
   return { ok: true };
 }
 
+/** Pedido de saída é definitivo: depois dele a pausa não pode ser desligada. */
+export function canResume(exitRequestedAt?: number): boolean {
+  return exitRequestedAt === undefined;
+}
+
 export type Slot = { at: number; trigger: 'temporal' | 'aleatorio' };
 
 export type PlanRules = {

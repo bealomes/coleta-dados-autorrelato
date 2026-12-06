@@ -11,8 +11,10 @@ const WHEN = ['Agora', 'Mais cedo hoje', 'Outro dia'] as const;
 
 /** Registro de episódio: só o nome é obrigatório. Pode ser feito pelo apoiador autorizado. */
 export default function Episode() {
-  const { config, addEntry } = useStore();
-  const supporter = config.supporter ? `Apoiador: ${config.supporter}` : null;
+  const { config, meta, addEntry } = useStore();
+  // Registrar em nome de outra pessoa só com o termo do apoiador aceito (Cap. 7.3.3).
+  const supporterReady = config.supporter !== '' && !!meta.supporterTermAt;
+  const supporter = supporterReady ? `Apoiador: ${config.supporter}` : null;
   const [who, setWho] = useState(ME);
   const [label, setLabel] = useState<string>();
   const [intensity, setIntensity] = useState<number>();
@@ -50,6 +52,9 @@ export default function Episode() {
           <T variant="bodyBold">Quem está registrando?</T>
           <ChoiceList options={[ME, supporter]} value={who} onChange={setWho} />
         </>
+      )}
+      {config.supporter !== '' && !supporterReady && (
+        <T variant="caption" muted>Para o apoiador registrar em seu nome, ele precisa aceitar o termo em Privacidade.</T>
       )}
       <T variant="bodyBold">Que nome você dá ao que aconteceu?</T>
       <ChoiceList options={config.episodeLabels} value={label} onChange={(v) => { setLabel(v); setError(false); }} />

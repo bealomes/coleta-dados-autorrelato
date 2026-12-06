@@ -1,5 +1,5 @@
 import { describe, expect, test } from 'bun:test';
-import { alertBorderWidth, canAsk, crisisUntil, delayMinutes, diffConfig, isQuiet, logPause, planDays, reviewDue, splitDue, toMinutes, withIcon, type AskRules, type PlanRules } from './logic';
+import { alertBorderWidth, canAsk, crisisUntil, delayMinutes, diffConfig, isQuiet, logPause, planDays, reviewDue, canResume, splitDue, toMinutes, withIcon, type AskRules, type PlanRules } from './logic';
 
 const at = (h: number, m = 0) => new Date(2026, 11, 3, h, m);
 
@@ -114,6 +114,13 @@ describe('planDays', () => {
     const late = planDays(now, 1, rules, [], 42, at(19).getTime());
     expect(late.every((s) => s.at >= at(19).getTime())).toBe(true);
     expect(planDays(now, 1, { ...rules, maxPerDay: 1 }, [at(10).getTime()], 42)).toEqual([]);
+  });
+});
+
+describe('canResume', () => {
+  test('pedido de saída impede retomar', () => {
+    expect(canResume(undefined)).toBe(true);
+    expect(canResume(123)).toBe(false);
   });
 });
 

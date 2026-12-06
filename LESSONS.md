@@ -107,3 +107,18 @@ Cada lição traz a evidência, o local (commit e código) e o que foi feito.
   da pessoa que testou, 2026-12-04).
 - **Local:** `router.back()` em `checkin.tsx`, `diary.tsx`, `episode.tsx` e `retro.tsx`.
 - **Solução:** `goBack()` em `src/nav.ts` volta se houver histórico e, senão, vai para o Início.
+
+## L-014: o pedido de saída precisa ser imposto no estado, não só escondido na tela
+
+- **Evidência:** o pedido de saída só gravava `exitRequestedAt`; as perguntas continuavam e a
+  tela de pausa ainda oferecia "Retomar" (análise do Cap. 7, pág. 98 e 107, contra o código).
+- **Local:** `setPaused` em `src/store.tsx`, `canResume` em `src/logic.ts`.
+- **Solução:** a regra fica no store (`canResume`, testada). A UI só esconde o botão, mas o
+  estado recusa a retomada mesmo que um botão antigo seja acionado.
+
+## L-015: a exportação precisa tirar todo dado de terceiro, não só o da pessoa
+
+- **Evidência:** `buildExport` tirava nome e contatos, mas mantinha o nome do apoiador
+  (`config.supporter`) no JSON.
+- **Local:** `src/exportData.ts` e `src/exportData.test.ts`.
+- **Solução:** o teste verifica que nem o nome da pessoa, nem os contatos, nem o apoiador aparecem.

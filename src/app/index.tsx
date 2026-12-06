@@ -12,6 +12,7 @@ import { useStore } from '../store';
 /** Início: a ação principal em destaque e o resto em blocos quadrados, agrupados por assunto. */
 export default function Home() {
   const { config, meta, prompts, entries, paused, setPaused, addEntry } = useStore();
+  const leaving = !!meta.exitRequestedAt;
   const now = useNow();
 
   if (!meta.consent) return <Redirect href="/consent" />;
@@ -45,7 +46,13 @@ export default function Home() {
         </Card>
       )}
 
-      {paused && (
+      {leaving && (
+        <Card>
+          <T variant="h3">Você pediu para sair do estudo</T>
+          <T muted>Nenhuma pergunta será enviada. Você pode pedir a exclusão dos seus dados em Privacidade.</T>
+        </Card>
+      )}
+      {paused && !leaving && (
         <Card>
           <T variant="h3">Perguntas em pausa</T>
           <T muted>Nenhuma pergunta será enviada até você retomar.</T>
@@ -82,12 +89,14 @@ export default function Home() {
       <TileGrid>
         <Tile icon="journal-outline" label="Histórico" onPress={() => router.push('/history')} />
         <Tile icon="shield-checkmark-outline" label="Privacidade" onPress={() => router.push('/privacy')} />
-        <Tile
-          icon={paused ? 'play-circle-outline' : 'pause-circle-outline'}
-          label={paused ? 'Retomar perguntas' : 'Pausar perguntas'}
-          note="Sem precisar explicar"
-          onPress={() => setPaused(!paused)}
-        />
+        {!leaving && (
+          <Tile
+            icon={paused ? 'play-circle-outline' : 'pause-circle-outline'}
+            label={paused ? 'Retomar perguntas' : 'Pausar perguntas'}
+            note="Sem precisar explicar"
+            onPress={() => setPaused(!paused)}
+          />
+        )}
         <Tile icon="watch-outline" label="Relógio" note="Simulação" onPress={() => router.push('/watch')} />
         <Tile icon="flask-outline" label="Demonstração" onPress={() => router.push('/demo')} />
       </TileGrid>

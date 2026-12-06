@@ -47,6 +47,7 @@ export default function Setup() {
     soundName: config.soundName,
     vibration: config.vibration,
     stateIcons: config.stateIcons,
+    supporterCanSee: config.supporterCanSee,
   });
   const [errors, setErrors] = useState<Partial<Record<keyof typeof f, string>>>({});
   const [saved, setSaved] = useState(false);
@@ -218,6 +219,9 @@ export default function Setup() {
         <Field label="Suas estratégias" hint="Separe por vírgula." value={f.strategies} onChangeText={set('strategies')} />
         <Field label="Seus contatos" hint="Separe por vírgula. Ninguém recebe aviso automático." value={f.contacts} onChangeText={set('contacts')} />
         <Field label="Apoiador autorizado (opcional)" hint="Pode registrar em seu nome. Deixe vazio para nenhum." value={f.supporter} onChangeText={set('supporter')} />
+        {f.supporter.trim() !== '' && (
+          <Toggle label="O apoiador pode ver meus registros" value={o.supporterCanSee} onChange={(v) => setO({ ...o, supporterCanSee: v })} />
+        )}
       </Card>
 
       <Button label={config.setupDone ? 'Salvar ajustes' : 'Salvar e começar'} onPress={save} />

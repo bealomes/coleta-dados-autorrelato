@@ -99,7 +99,8 @@ bun x sharp-cli -i assets/brand/icon.svg -o assets/icon.png removeAlpha
 - Listas (estados, estratégias, contatos) são editadas como texto separado por vírgula.
 - Notificações locais (`expo-notifications`) só no celular e não testadas em aparelho nesta etapa; na web as perguntas aparecem com o app aberto. O app precisa ser aberto ao menos a cada 3 dias para o plano continuar. O Android usa o som padrão: o nome do som escolhido não troca o som real.
 - Os horários dos diários ainda não geram notificação (só as perguntas momentâneas).
-- Sem servidor: sem sincronização segura; pedidos de saída e exclusão só ficam registrados.
+- Sem servidor: sem sincronização segura; pedidos de saída e exclusão só ficam registrados (o de saída já para as perguntas). A opção "o apoiador pode ver meus registros" ainda não muda nenhuma tela, porque o protótipo roda num aparelho só.
+- O botão "Estado" está no cabeçalho ao lado de "Episódio" e "Ajustes"; em telas estreitas os três podem ficar apertados (não testado em aparelho).
 - Texto do consentimento, janela de crise (2 h) e revisão (14 dias) são provisórios.
 
 Decisões: [ADR.md](ADR.md). Lições aprendidas: [LESSONS.md](LESSONS.md).

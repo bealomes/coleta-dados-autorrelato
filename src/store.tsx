@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { useColorScheme } from 'react-native';
-import { diffConfig, logPause, splitDue, type ConfigChange, type Pause, type Slot } from './logic';
+import { canResume, diffConfig, logPause, splitDue, type ConfigChange, type Pause, type Slot } from './logic';
 import { getColors, type Colors, type PresetId, type ThemeName } from './theme';
 
 export type Channel = 'relogio' | 'celular' | 'ambos';
@@ -212,7 +212,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
             { id: newId(), kind, at: Date.now(), by, data: entryData, configVersion: d.configChanges.length },
           ],
         })),
-      setPaused: (paused) => update((d) => ({ ...d, paused, pauses: logPause(d.pauses, paused, Date.now()) })),
+      // Pedido de saída é definitivo: não dá para retomar depois dele.
+      setPaused: (paused) =>
+        update((d) =>
+          !paused && !canResume(d.meta.exitRequestedAt) ? d : { ...d, paused, pauses: logPause(d.pauses, paused, Date.now()) },
+        ),
       setPlan: (plan) => update((d) => ({ ...d, plan })),
       receiveSlots: (now) =>
         update((d) => {

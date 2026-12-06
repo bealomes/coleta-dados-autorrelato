@@ -9,6 +9,8 @@ import { delayMinutes } from '../logic';
 import { FIXED_STATES, NEEDS_SUPPORT, useStore } from '../store';
 import { goBack } from '../nav';
 
+const ME = 'Eu';
+
 /** Ícone padrão dos estados fixos; os estados da pessoa usam o ícone escolhido nos Ajustes ou um círculo. */
 const STATE_DEFAULT_ICON: Record<string, ComponentProps<typeof Ionicons>['name']> = {
   Neutro: 'remove-circle-outline',
@@ -35,7 +37,10 @@ const CONTEXT_CHOICES = [
 /** Pergunta momentânea: um toque registra. Detalhes são opcionais e não há limite de tempo. */
 export default function Checkin() {
   const { promptId } = useLocalSearchParams<{ promptId?: string }>();
-  const { config, prompts, addEntry, answerPrompt } = useStore();
+  const { config, meta, prompts, addEntry, answerPrompt } = useStore();
+  // O apoiador responde em nome da pessoa só com o termo aceito; a resposta fica marcada como dele.
+  const supporterReady = config.supporter !== '' && !!meta.supporterTermAt;
+  const [who, setWho] = useState(ME);
   const prompt = prompts.find((p) => p.id === promptId);
   const [details, setDetails] = useState(false);
   const [senses, setSenses] = useState<Record<string, number>>({});
@@ -48,16 +53,20 @@ export default function Checkin() {
   const states = [...config.states, ...FIXED_STATES];
   const answer = (state: string) => {
     if (prompt) answerPrompt(prompt.id, state);
-    addEntry('momentanea', {
-      estado: state,
-      gatilho: prompt?.trigger ?? 'pessoa',
-      ...(prompt && { enviadaEm: prompt.sentAt, atrasoMin: delayMinutes(prompt.sentAt, undefined) }),
-      ...senses,
-      ...base,
-      ...ctx,
-      ...(social !== undefined && { 'Demanda social': social }),
-      ...(context.trim() && { contexto: context.trim() }),
-    });
+    addEntry(
+      'momentanea',
+      {
+        estado: state,
+        gatilho: prompt?.trigger ?? 'pessoa',
+        ...(prompt && { enviadaEm: prompt.sentAt, atrasoMin: delayMinutes(prompt.sentAt, undefined) }),
+        ...senses,
+        ...base,
+        ...ctx,
+        ...(social !== undefined && { 'Demanda social': social }),
+        ...(context.trim() && { contexto: context.trim() }),
+      },
+      who === ME ? 'pessoa' : 'apoiador',
+    );
     setAnswered(state);
   };
 
@@ -108,6 +117,12 @@ export default function Checkin() {
         </>
       )}
       <T variant="h3">Toque em uma opção para registrar</T>
+      {supporterReady && (
+        <>
+          <T variant="bodyBold">Quem está respondendo?</T>
+          <ChoiceList options={[ME, `Apoiador: ${config.supporter}`]} value={who} onChange={setWho} />
+        </>
+      )}
       <TileGrid>
         {states.map((st) => (
           <Tile

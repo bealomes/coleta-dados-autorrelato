@@ -36,6 +36,8 @@ export default function Diary() {
         </>
       ) : (
         <>
+          <T variant="bodyBold">Algo inesperado aconteceu hoje?</T>
+          <ChoiceList options={['Sim', 'Não', 'Não sei', SKIP]} value={str('imprevisto')} onChange={set('imprevisto')} />
           <Field label="O que aconteceu hoje (opcional)" value={str('eventos') ?? ''} onChangeText={set('eventos')} multiline />
           <Scale label="Quanto contato com pessoas você precisou ter?" value={num('demandaSocial')} onChange={set('demandaSocial')} />
           <Scale label="Quanto você precisou disfarçar seu jeito?" value={num('camuflagem')} onChange={set('camuflagem')} />

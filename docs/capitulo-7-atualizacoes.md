@@ -46,6 +46,16 @@ por um período e oferece apenas um registro de um toque. A pessoa pode pedir a 
 exclusão dos seus dados e exportar os seus registros, sem nome nem contatos.
 ```
 
+Acrescentar, na mesma seção, sobre o contexto (Quadro 12 e Seção 7.3.2):
+
+```latex
+Para registrar o contexto, o diário da noite e a retrospectiva perguntam se algo inesperado
+aconteceu, separando o que era previsto (diário da manhã) do que surgiu sem aviso. A retrospectiva
+pergunta ainda se houve uma coisa só ou várias se juntando. Na pergunta momentânea, a pergunta
+sobre algo inesperado é opcional e fica desligada por padrão, para não aumentar a carga durante a
+crise.
+```
+
 ## Seção 7.7.2 Identidade visual (trocar o parágrafo sobre as opções de tema)
 
 ```latex

@@ -48,6 +48,7 @@ export default function Setup() {
     vibration: config.vibration,
     stateIcons: config.stateIcons,
     supporterCanSee: config.supporterCanSee,
+    contextoMomento: config.contextoMomento,
   });
   const [errors, setErrors] = useState<Partial<Record<keyof typeof f, string>>>({});
   const [saved, setSaved] = useState(false);
@@ -197,6 +198,7 @@ export default function Setup() {
         <Field label="Sorteio termina" value={f.randomEnd} onChangeText={set('randomEnd')} error={errors.randomEnd} />
         <Field label="Intervalo mínimo entre perguntas (minutos)" value={f.minIntervalMin} onChangeText={set('minIntervalMin')} error={errors.minIntervalMin} />
         <Field label="Máximo de perguntas por dia" hint={`De 0 a ${MAX_PER_DAY_CEILING}.`} value={f.maxPerDay} onChangeText={set('maxPerDay')} error={errors.maxPerDay} />
+        <Toggle label="Perguntar sobre algo inesperado em cada pergunta (um toque a mais)" value={o.contextoMomento} onChange={(v) => setO({ ...o, contextoMomento: v })} />
       </Card>
 
       <Card>

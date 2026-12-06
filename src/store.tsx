@@ -43,6 +43,8 @@ export type Config = {
   stateIcons: Record<string, string>;
   /** O apoiador autorizado pode ver os registros. Desligado por padrão. */
   supporterCanSee: boolean;
+  /** Pergunta "algo inesperado aconteceu?" em cada pergunta momentânea (um toque a mais). Desligado por padrão. */
+  contextoMomento: boolean;
 };
 
 export const FIXED_STATES = ['Neutro', 'Preciso de pausa', 'Prefiro não responder'] as const;
@@ -81,6 +83,7 @@ export const defaultConfig: Config = {
   supporter: '',
   stateIcons: {},
   supporterCanSee: false,
+  contextoMomento: false,
 };
 
 export const CONSENT_VERSION = 'rascunho-2026-12';

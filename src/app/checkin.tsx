@@ -27,9 +27,9 @@ const BASE = [
 const YES_NO = ['Sim', 'Não'] as const;
 const PLACES = ['Em casa', 'No trabalho ou estudo', 'Na rua', 'Outro lugar'] as const;
 const COMPANY = ['Sozinha(o)', 'Com pessoas conhecidas', 'Com pessoas desconhecidas'] as const;
+/** "Imprevisto" fica numa pergunta própria (ajuste `contextoMomento`), não nos detalhes. */
 const CONTEXT_CHOICES = [
   { key: 'Mudança de rotina', options: YES_NO },
-  { key: 'Imprevisto', options: YES_NO },
   { key: 'Lugar', options: PLACES },
   { key: 'Companhia', options: COMPANY },
 ] as const;
@@ -48,6 +48,7 @@ export default function Checkin() {
   const [ctx, setCtx] = useState<Record<string, string>>({});
   const [social, setSocial] = useState<number>();
   const [context, setContext] = useState('');
+  const [unexpected, setUnexpected] = useState<string>();
   const [answered, setAnswered] = useState<string | null>(null);
 
   const states = [...config.states, ...FIXED_STATES];
@@ -64,6 +65,7 @@ export default function Checkin() {
         ...ctx,
         ...(social !== undefined && { 'Demanda social': social }),
         ...(context.trim() && { contexto: context.trim() }),
+        ...(unexpected && { imprevisto: unexpected }),
       },
       who === ME ? 'pessoa' : 'apoiador',
     );
@@ -114,6 +116,12 @@ export default function Checkin() {
           ))}
           <Scale label="Demanda social" value={social} onChange={setSocial} />
           <Field label="Mais alguma coisa sobre o contexto (opcional)" value={context} onChangeText={setContext} />
+        </>
+      )}
+      {config.contextoMomento && (
+        <>
+          <T variant="bodyBold">Algo inesperado aconteceu agora?</T>
+          <ChoiceList options={['Sim', 'Não', 'Não sei']} value={unexpected} onChange={setUnexpected} />
         </>
       )}
       <T variant="h3">Toque em uma opção para registrar</T>

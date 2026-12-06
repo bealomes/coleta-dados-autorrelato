@@ -226,3 +226,26 @@ decisão.
 - **Local:** `src/exportData.ts`, `src/app/episode.tsx`, `src/app/checkin.tsx`, `src/app/privacy.tsx`,
   `src/app/index.tsx`, `src/app/watch.tsx`, `src/app/setup.tsx`, `src/components/SettingsButton.tsx`,
   `src/store.tsx`, `src/logic.ts`.
+
+## ADR-018: pergunta de contexto ("algo inesperado") em três lugares, com o momento desligado por padrão
+
+- **Data:** 2026-12-04
+- **Contexto:** o Cap. 7 (7.3.2, Quadro 12) lista imprevisto e mudança de rotina entre os contextos
+  da camada momentânea, e o mapeamento (Tabela 6) aponta rotina e imprevistos como o estressor mais
+  citado por adultos. No protótipo, "Imprevisto" só aparecia nos detalhes opcionais do check-in, e
+  o diário da noite e a retrospectiva não perguntavam nada disso. A survey também pergunta se a
+  crise veio de um gatilho único ou de acúmulo (Q16), e o app não capturava isso.
+- **Decisão:**
+  - Diário da noite: "Algo inesperado aconteceu hoje?" (Sim, Não, Não sei, Prefiro não responder).
+    O diário da manhã continua com "mudanças previstas", para separar previsto de imprevisto.
+  - Retrospectiva: "Antes disso, algo inesperado aconteceu?" e "Foi uma coisa só ou várias se
+    juntando?". Fica sempre visível e não aumenta a carga durante a crise.
+  - Check-in: "Algo inesperado aconteceu agora?" aparece acima dos estados só quando o Ajuste
+    `contextoMomento` está ligado (desligado por padrão). Sai dos detalhes, para não ser uma
+    pergunta escondida que ninguém responde.
+  - Nada disso vira gatilho. O capítulo deixa gatilhos contextuais para o CEP B; aqui é só autorrelato.
+- **Consequências:** o instrumento ganha itens que precisam constar no Quadro 10 e no protocolo do
+  CEP A antes da coleta. A pergunta momentânea fica como opção, porque cada toque extra soma carga.
+  Os valores são categóricos e não há teste automatizado da tela (só typecheck, lint e navegador).
+- **Local:** `src/store.tsx` (`contextoMomento`), `src/app/setup.tsx`, `src/app/checkin.tsx`,
+  `src/app/diary.tsx`, `src/app/retro.tsx`.

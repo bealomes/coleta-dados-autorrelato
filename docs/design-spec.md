@@ -201,10 +201,15 @@ O protótipo oferece, além da paleta sálvia desta especificação, azul acinze
 - [x] Botões do cabeçalho com folga de 12 px da borda em 360 e 390 px; com texto maior o título do cabeçalho sai e os botões continuam inteiros.
 - [x] Fonte (Atkinson ou do sistema), tamanho do texto (normal, grande, muito grande) e modo leitura (só texto, sem ícones, símbolo nem indicador de estado) nos Ajustes (GAIA G05 e G08).
 - [x] "Ouvir esta tela" na ajuda e no consentimento, com `expo-speech` (GAIA G15 e G16). Não foi ouvido nem testado em aparelho; na web depende das vozes do navegador.
+- [x] Ícones concretos nos blocos do Início, sem rosto nem emoção (GAIA G04 e G27): Como estou agora (lápis), Episódio (prancheta), Privacidade (cadeado).
+- [x] Volume próprio do som de confirmação: baixo, médio ou alto (GAIA G06).
+- [x] "Início simples" nos Ajustes: só o registro de estado, a pergunta pendente, Episódio, Ajuda, Privacidade e Pausar; o resto fica atrás de "Mostrar tudo" (GAIA G07 e G10). Pausar e Privacidade nunca saem do Início.
+- [x] Contorno de 3 px na cor primária enquanto um bloco ou botão está pressionado (GAIA G24).
+- [x] Botões "Início" e "Ajuda" no fim das telas internas (GAIA G25). Ficam de fora o Início, a Ajuda, o consentimento e a primeira configuração.
 - [ ] Textos revisados para linguagem literal e direta (revisão com adultos autistas pendente).
 - [ ] Teste com VoiceOver e TalkBack em aparelho real.
 
-Conferência com o GAIA (gaia.wiki.br; Britto e Pizzolato, 2016): 28 recomendações G01 a G28 para sites de crianças autistas. O app atende a boa parte, mas não foi feito para crianças. G05 (fonte e tamanho), G08 (modo leitura) e G16 (texto também em áudio) passaram a ser atendidos; G16 não inclui vídeo nem imagens extras. Seguem parciais: G04 (ícones concretos), G06 (volume próprio), G07 (quantidade de elementos), G10 (Início ainda tem muitos blocos), G24 e G25 (sem indicador de localização). G21 não se aplica.
+Conferência com o GAIA (gaia.wiki.br; Britto e Pizzolato, 2016): 28 recomendações G01 a G28 para sites de crianças autistas. O app atende a boa parte, mas não foi feito para crianças. G04 (ícones concretos), G05 (fonte e tamanho), G06 (volume próprio), G07 e G10 (Início simples), G08 (modo leitura), G16 (texto também em áudio), G24 (feedback de toque) e G25 (botões Início e Ajuda) passaram a ser atendidos. Limites: G16 não inclui vídeo nem imagens extras; o Início simples é opção, não o padrão; o título do cabeçalho some com texto grande e então não há indicador de localização por escrito. G21 não se aplica.
 
 ## 8. Base de evidência e limites
 

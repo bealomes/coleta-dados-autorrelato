@@ -122,3 +122,15 @@ Cada lição traz a evidência, o local (commit e código) e o que foi feito.
   (`config.supporter`) no JSON.
 - **Local:** `src/exportData.ts` e `src/exportData.test.ts`.
 - **Solução:** o teste verifica que nem o nome da pessoa, nem os contatos, nem o apoiador aparecem.
+
+## L-016: o linter do React não deixa mudar o valor devolvido por um hook
+
+- **Evidência:** `CI=1 bun expo lint` recusou `player.volume = ...` em `checkin.tsx` ("This value cannot be modified"), com `player` vindo de `useAudioPlayer`.
+- **Local:** `src/app/checkin.tsx` e o novo `src/sound.ts`.
+- **Solução:** o som saiu do hook para `playConfirm(volume)` em `src/sound.ts`, que cria o player com `createAudioPlayer` na primeira vez e ajusta o volume a cada toque.
+
+## L-017: no teste headless, o estado "pressionado" só aparece com o evento certo
+
+- **Evidência:** com `page.mouse.down()` do Playwright, o contorno e a opacidade do bloco não mudavam; com `dispatchEvent('mousedown')` o contorno foi a 3 px e a opacidade a 0,85. O código estava certo; o teste é que não acionava o Pressable do react-native-web.
+- **Local:** verificação com Playwright (fora do repositório), `src/components/Tile.tsx` e `src/components/ui.tsx`.
+- **Solução:** testar o estado pressionado com `dispatchEvent('mousedown')`. Em aparelho real ainda não foi conferido.

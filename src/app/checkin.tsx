@@ -1,14 +1,13 @@
 import { useLocalSearchParams } from 'expo-router';
-import { useAudioPlayer } from 'expo-audio';
 import { useState } from 'react';
 import { View } from 'react-native';
-import confirmSoundFile from '../../assets/sounds/confirmacao.wav';
 import { SupportCard } from '../components/SupportCard';
 import { Tile, TileGrid } from '../components/Tile';
 import { Button, ChoiceList, Field, Scale, Screen, T } from '../components/ui';
 import { delayMinutes } from '../logic';
-import { FIXED_STATES, NEEDS_SUPPORT, useStore } from '../store';
+import { CONFIRM_VOLUMES, FIXED_STATES, NEEDS_SUPPORT, useStore } from '../store';
 import { goBack } from '../nav';
+import { playConfirm } from '../sound';
 
 const ME = 'Eu';
 
@@ -33,7 +32,6 @@ const CONTEXT_CHOICES = [
 export default function Checkin() {
   const { promptId } = useLocalSearchParams<{ promptId?: string }>();
   const { config, meta, prompts, addEntry, answerPrompt, undoEntry } = useStore();
-  const player = useAudioPlayer(confirmSoundFile);
   // O apoiador responde em nome da pessoa só com o termo aceito; a resposta fica marcada como dele.
   const supporterReady = config.supporter !== '' && !!meta.supporterTermAt;
   const [who, setWho] = useState(ME);
@@ -68,10 +66,7 @@ export default function Checkin() {
       who === ME ? 'pessoa' : 'apoiador',
     );
     setSaved({ entryId, promptId: prompt?.id });
-    if (config.confirmSound) {
-      player.seekTo(0);
-      player.play();
-    }
+    if (config.confirmSound) playConfirm(CONFIRM_VOLUMES[config.confirmVolume]);
     setAnswered(state);
   };
 

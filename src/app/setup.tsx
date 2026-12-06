@@ -17,6 +17,7 @@ const list = (s: string) => s.split(',').map((x) => x.trim()).filter(Boolean);
 const THEMES = { 'Seguir o sistema': 'system', Claro: 'light', Escuro: 'dark' } as const;
 const FONTS = { 'Atkinson Hyperlegible': 'atkinson', 'Fonte do sistema': 'sistema' } as const;
 const TEXT_SIZES = { Normal: 'normal', Grande: 'grande', 'Muito grande': 'muito-grande' } as const;
+const VOLUMES = { Baixo: 'baixo', Médio: 'medio', Alto: 'alto' } as const;
 const CHANNELS: Record<string, Channel> = { Relógio: 'relogio', Celular: 'celular', 'Os dois': 'ambos' };
 const nameOf = <V,>(m: Record<string, V>, v: V) => Object.keys(m).find((k) => m[k] === v);
 
@@ -52,6 +53,7 @@ export default function Setup() {
     supporterCanSee: config.supporterCanSee,
     contextoMomento: config.contextoMomento,
     confirmSound: config.confirmSound,
+    confirmVolume: config.confirmVolume,
   });
   const [errors, setErrors] = useState<Partial<Record<keyof typeof f, string>>>({});
   const [saved, setSaved] = useState(false);
@@ -170,6 +172,7 @@ export default function Setup() {
           onChange={(v) => updateConfig({ textSize: TEXT_SIZES[v as keyof typeof TEXT_SIZES] })}
         />
         <Toggle label="Modo leitura (só texto, sem ícones)" value={config.readingMode} onChange={(v) => updateConfig({ readingMode: v })} />
+        <Toggle label="Início simples (menos blocos)" value={config.homeSimple} onChange={(v) => updateConfig({ homeSimple: v })} />
       </Card>
 
       <Card>
@@ -230,6 +233,16 @@ export default function Setup() {
         )}
         <Toggle label="Vibração" value={o.vibration} onChange={(v) => setO({ ...o, vibration: v })} />
         <Toggle label="Som curto ao registrar uma resposta" value={o.confirmSound} onChange={(v) => setO({ ...o, confirmSound: v })} />
+        {o.confirmSound && (
+          <>
+            <T variant="bodyBold">Volume do som curto</T>
+            <ChoiceList
+              options={Object.keys(VOLUMES)}
+              value={nameOf(VOLUMES, o.confirmVolume)}
+              onChange={(v) => setO({ ...o, confirmVolume: VOLUMES[v as keyof typeof VOLUMES] })}
+            />
+          </>
+        )}
         <T variant="caption" muted>O aviso visual está sempre ligado. No celular, o som e a vibração valem para os avisos do sistema; o Android usa o som padrão do aparelho, então o nome do som ainda não troca o som real.</T>
       </Card>
 

@@ -47,6 +47,10 @@ export type Config = {
   contextoMomento: boolean;
   /** Som curto ao registrar uma resposta na tela de pergunta. Desligado por padrão. */
   confirmSound: boolean;
+  /** Volume do som de confirmação. */
+  confirmVolume: ConfirmVolume;
+  /** Início simples: só o essencial, com botão "Mostrar tudo" (GAIA G07 e G10). */
+  homeSimple: boolean;
   /** Fonte do texto (GAIA G05). */
   font: FontChoice;
   /** Tamanho do texto, em cima do tamanho do sistema (GAIA G05). */
@@ -58,7 +62,10 @@ export type Config = {
 export const FIXED_STATES = ['Neutro', 'Preciso de pausa', 'Prefiro não responder'] as const;
 export const NEEDS_SUPPORT = 'Preciso de pausa';
 /** Formas diferentes dos símbolos de alerta (● ▲ ■), para não confundir estado com nível. */
-export const STATE_ICONS = ['◆', '★', '♥', '☾', '☀', '☁', '✿', '♪', '✦', '☺'] as const;
+export const STATE_ICONS = ['◆', '★', '♥', '☾', '☀', '☁', '✿', '♪', '✦', '⌂'] as const;
+/** Volume do som de confirmação (GAIA G06). */
+export const CONFIRM_VOLUMES = { baixo: 0.3, medio: 0.6, alto: 1 } as const;
+export type ConfirmVolume = keyof typeof CONFIRM_VOLUMES;
 export const SOUNDS = ['Sino suave', 'Gota de água', 'Toque curto', 'Tom grave'] as const;
 
 export const defaultConfig: Config = {
@@ -93,6 +100,8 @@ export const defaultConfig: Config = {
   supporterCanSee: false,
   contextoMomento: false,
   confirmSound: false,
+  confirmVolume: 'medio',
+  homeSimple: false,
   font: 'atkinson',
   textSize: 'normal',
   readingMode: false,

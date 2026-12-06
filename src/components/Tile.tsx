@@ -47,9 +47,10 @@ export function Tile({ icon, glyph, label, note, onPress, tone = 'default', wide
           backgroundColor: primary ? colors.primary : colors.surface,
           borderColor: primary ? colors.primary : colors.borderInput,
           opacity: pressed ? 0.85 : 1,
-          outlineColor: colors.focus,
+          // Enquanto pressionado, o contorno engrossa: a pessoa vê na hora que o toque pegou (GAIA G24).
+          outlineColor: pressed ? colors.primary : colors.focus,
           outlineStyle: 'solid',
-          outlineWidth: focused ? 2 : 0,
+          outlineWidth: pressed ? 3 : focused ? 2 : 0,
           outlineOffset: 2,
         },
       ]}

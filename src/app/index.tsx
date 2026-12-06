@@ -1,4 +1,5 @@
 import { Redirect, router } from 'expo-router';
+import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { AlertBanner } from '../components/AlertBanner';
 import { Halo } from '../components/Halo';
@@ -14,6 +15,7 @@ export default function Home() {
   const { config, meta, prompts, entries, paused, setPaused, addEntry } = useStore();
   const leaving = !!meta.exitRequestedAt;
   const now = useNow();
+  const [showAll, setShowAll] = useState(false);
 
   if (!meta.consent) return <Redirect href="/consent" />;
   if (!config.setupDone) return <Redirect href="/setup" />;
@@ -21,6 +23,9 @@ export default function Home() {
   const until = crisisUntil(entries, now);
   const pending = until ? [] : prompts.filter((p) => !p.answeredAt);
   const oldest = pending[0];
+  // Início simples: diários, retrospectiva, histórico, relógio e demonstração ficam atrás de "Mostrar tudo".
+  // Pausar e Privacidade (sair do estudo) continuam sempre à mão (GAIA G07 e G10).
+  const simple = config.homeSimple && !showAll;
 
   const alert =
     oldest && !paused ? (
@@ -62,7 +67,7 @@ export default function Home() {
 
       <ReviewCard />
 
-      <Tile wide tone="primary" icon="happy-outline" label="Como estou agora" note="Um toque registra" onPress={() => router.push('/checkin')} />
+      <Tile wide tone="primary" icon="create-outline" label="Como estou agora" note="Um toque registra" onPress={() => router.push('/checkin')} />
       {oldest && (
         <Tile
           wide
@@ -75,21 +80,21 @@ export default function Home() {
 
       <T variant="h2">Registrar</T>
       <TileGrid>
-        <Tile icon="alert-circle-outline" label="Episódio" onPress={() => router.push('/episode')} />
-        {config.diaryMorningOn && (
+        <Tile icon="clipboard-outline" label="Episódio" onPress={() => router.push('/episode')} />
+        {!simple && config.diaryMorningOn && (
           <Tile icon="sunny-outline" label="Diário da manhã" onPress={() => router.push({ pathname: '/diary', params: { turno: 'manha' } })} />
         )}
-        {config.diaryEveningOn && (
+        {!simple && config.diaryEveningOn && (
           <Tile icon="moon-outline" label="Diário da noite" onPress={() => router.push({ pathname: '/diary', params: { turno: 'noite' } })} />
         )}
-        <Tile icon="time-outline" label="Retrospectiva" note="De um episódio" onPress={() => router.push('/retro')} />
+        {!simple && <Tile icon="time-outline" label="Retrospectiva" note="De um episódio" onPress={() => router.push('/retro')} />}
       </TileGrid>
 
       <T variant="h2">Meu espaço</T>
       <TileGrid>
         <Tile icon="help-circle-outline" label="Ajuda" note="Explicações curtas" onPress={() => router.push('/help')} />
-        <Tile icon="journal-outline" label="Histórico" onPress={() => router.push('/history')} />
-        <Tile icon="shield-checkmark-outline" label="Privacidade" onPress={() => router.push('/privacy')} />
+        {!simple && <Tile icon="journal-outline" label="Histórico" onPress={() => router.push('/history')} />}
+        <Tile icon="lock-closed-outline" label="Privacidade" onPress={() => router.push('/privacy')} />
         {!leaving && (
           <Tile
             icon={paused ? 'play-circle-outline' : 'pause-circle-outline'}
@@ -98,9 +103,12 @@ export default function Home() {
             onPress={() => setPaused(!paused)}
           />
         )}
-        <Tile icon="watch-outline" label="Relógio" note="Simulação" onPress={() => router.push('/watch')} />
-        <Tile icon="flask-outline" label="Demonstração" onPress={() => router.push('/demo')} />
+        {!simple && <Tile icon="watch-outline" label="Relógio" note="Simulação" onPress={() => router.push('/watch')} />}
+        {!simple && <Tile icon="flask-outline" label="Demonstração" onPress={() => router.push('/demo')} />}
       </TileGrid>
+      {config.homeSimple && (
+        <Button label={showAll ? 'Mostrar menos' : 'Mostrar tudo'} variant="secondary" onPress={() => setShowAll(!showAll)} />
+      )}
     </Screen>
   );
 }

@@ -1,3 +1,4 @@
+import { router, usePathname } from 'expo-router';
 import { useState, type ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View, type TextStyle } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -63,9 +64,10 @@ export function Button({
           borderColor: primary ? colors.primary : colors.borderInput,
           borderWidth: selected ? 3 : 1.5,
           opacity: pressed ? 0.85 : 1,
-          outlineColor: colors.focus,
+          // Enquanto pressionado, o contorno engrossa: a pessoa vê na hora que o toque pegou (GAIA G24).
+          outlineColor: pressed ? colors.primary : colors.focus,
           outlineStyle: 'solid',
-          outlineWidth: focused ? 2 : 0,
+          outlineWidth: pressed ? 3 : focused ? 2 : 0,
           outlineOffset: 2,
         },
       ]}
@@ -219,7 +221,10 @@ export function Card({ children }: { children: ReactNode }) {
 
 /** Tela padrão: área de alerta fixa no topo, conteúdo rolável, largura de leitura limitada. */
 export function Screen({ children, alert }: { children: ReactNode; alert?: ReactNode }) {
-  const { colors } = useStore();
+  const { colors, config } = useStore();
+  const path = usePathname();
+  // Botões globais nas telas internas (GAIA G25). Início, Ajuda, consentimento e a primeira configuração ficam sem.
+  const showNav = config.setupDone && !['/', '/help', '/consent', '/setup'].includes(path);
   return (
     <SafeAreaView edges={['bottom', 'left', 'right']} style={[styles.flex, { backgroundColor: colors.bg }]}>
       {/* Tudo que é conteúdo da tela fica dentro do <main>; só o cabeçalho do sistema fica de fora. */}
@@ -227,7 +232,19 @@ export function Screen({ children, alert }: { children: ReactNode; alert?: React
         {alert && <View style={styles.alertSlot}>{alert}</View>}
         <StateChip />
         <ScrollView contentContainerStyle={styles.content}>
-          <View style={styles.inner}>{children}</View>
+          <View style={styles.inner}>
+            {children}
+            {showNav && (
+              <View style={styles.navRow}>
+                <View style={styles.navItem}>
+                  <Button label="Início" variant="secondary" onPress={() => router.replace('/')} />
+                </View>
+                <View style={styles.navItem}>
+                  <Button label="Ajuda" variant="secondary" onPress={() => router.push('/help')} />
+                </View>
+              </View>
+            )}
+          </View>
         </ScrollView>
       </View>
     </SafeAreaView>
@@ -238,6 +255,8 @@ const styles = StyleSheet.create({
   flex: { flex: 1 },
   alertSlot: { paddingHorizontal: 16, paddingTop: 12, width: '100%', maxWidth: MAX_TEXT_WIDTH + 32, alignSelf: 'center' },
   content: { padding: 16, paddingBottom: 48 },
+  navRow: { flexDirection: 'row', gap: 12, marginTop: 8 },
+  navItem: { flex: 1 },
   inner: { width: '100%', maxWidth: MAX_TEXT_WIDTH, alignSelf: 'center', gap: 16 },
   button: {
     minHeight: MIN_TOUCH,

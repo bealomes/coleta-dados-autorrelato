@@ -55,7 +55,7 @@ src/scheduler.ts  mantém o plano de perguntas e agenda os avisos; src/notificat
 src/exportData.ts exportação JSON sem nome nem contatos (shareExport.ts faz o download ou compartilhamento)
 scripts/          figuras.ts gera docs/figuras/paletas.svg a partir de src/theme.ts
 assets/brand/     SVGs quadrados de origem dos ícones das lojas
-docs/             qualificação (PDF) e especificação de design
+docs/             qualificação (PDF), especificação de design, documentação do app (documentacao-app.md) e prints/
 logo/             símbolo Halo original
 ```
 
@@ -106,5 +106,7 @@ bun x sharp-cli -i assets/brand/icon.svg -o assets/icon.png removeAlpha
 - Sem servidor: sem sincronização segura; pedidos de saída e exclusão só ficam registrados (o de saída já para as perguntas). A opção "o apoiador pode ver meus registros" ainda não muda nenhuma tela, porque o protótipo roda num aparelho só.
 - O botão "Estado" está no cabeçalho ao lado de "Episódio" e "Ajustes"; em telas estreitas os três podem ficar apertados (não testado em aparelho).
 - Texto do consentimento, janela de crise (2 h) e revisão (14 dias) são provisórios.
+
+Documentação do app para o artigo, com prints, estratégias e conferência com o GAIA: [docs/documentacao-app.md](docs/documentacao-app.md).
 
 Decisões: [ADR.md](ADR.md). Lições aprendidas: [LESSONS.md](LESSONS.md).

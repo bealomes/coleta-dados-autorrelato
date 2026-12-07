@@ -134,3 +134,15 @@ Cada lição traz a evidência, o local (commit e código) e o que foi feito.
 - **Evidência:** com `page.mouse.down()` do Playwright, o contorno e a opacidade do bloco não mudavam; com `dispatchEvent('mousedown')` o contorno foi a 3 px e a opacidade a 0,85. O código estava certo; o teste é que não acionava o Pressable do react-native-web.
 - **Local:** verificação com Playwright (fora do repositório), `src/components/Tile.tsx` e `src/components/ui.tsx`.
 - **Solução:** testar o estado pressionado com `dispatchEvent('mousedown')`. Em aparelho real ainda não foi conferido.
+
+## L-018: o modelo de Pages usava `main`, e o padrão `single` quebra links diretos
+
+- **Evidência:** `git branch` mostra só `master`, mas o modelo do `docs/publicacao.md` disparava o workflow em `main`, então o deploy nunca rodaria. Além disso, `web.output` vem como `single` por padrão, e a documentação do Expo (`config/app.md`) diz que `static` é o modo com HTML por rota. Sem isso, `/setup` e `/watch` dão 404 em um host estático.
+- **Local:** `.github/workflows/pages.yml` (gatilho em `master`), `app.json` (`web.output`, `experiments.baseUrl`); commit cc2d10e.
+- **Solução:** gatilho em `master`, `web.output: "static"` e `experiments.baseUrl: "/coleta-dados-autorrelato"`. Verificado com `bun run build:web` e um servidor local no subcaminho: `coleta-dados-autorrelato/setup.html` e `watch.html` respondem 200, e a raiz sem o subcaminho responde 404. Não verificado no Pages real.
+
+## L-019: o git usava a credencial de outra conta, e o erro "not found" escondia isso
+
+- **Evidência:** o primeiro push deu `remote: Repository not found`. A API pública do GitHub respondia 200 para o repositório, então ele existia. Depois, com o remote corrigido, o erro virou `Permission to bealomes/coleta-dados-autorrelato.git denied to bealomes-amp` (403). A identidade `bealomes-amp` estava no `~/.gitconfig`, e a credencial salva pelo git era dessa conta.
+- **Local:** ambiente (credencial do git e `~/.gitconfig`), sem mudança no repositório; sequência de `git remote set-url` e `git push` no terminal.
+- **Solução:** a conta usada para o push precisa ter permissão de escrita (convite como Write em Settings > Collaborators). Para trocar a credencial salva, usar `printf "protocol=https\nhost=github.com\n\n" | git credential reject`. Quando o erro diz "not found" para um repositório que existe, suspeitar de credencial antes de suspeitar da URL.

@@ -249,3 +249,14 @@ decisão.
   Os valores são categóricos e não há teste automatizado da tela (só typecheck, lint e navegador).
 - **Local:** `src/store.tsx` (`contextoMomento`), `src/app/setup.tsx`, `src/app/checkin.tsx`,
   `src/app/diary.tsx`, `src/app/retro.tsx`.
+
+## ADR-019: publicação no GitHub Pages com exportação estática
+
+- **Data:** 2026-12-07
+- **Contexto:** o repositório de destino é `bealomes/coleta-dados-autorrelato` no GitHub (a USP não foi informada). O site fica em `https://bealomes.github.io/coleta-dados-autorrelato/`, ou seja, em subcaminho. Com `web.output` no padrão `single`, `/setup` e `/watch` dão 404 ao abrir direto, porque o Pages não faz fallback para `index.html`. O modelo do `docs/publicacao.md` usava a branch `main`, mas o repositório usa `master`.
+- **Decisão:**
+  - `app.json`: `web.output = "static"` (um HTML por rota, que o Expo Router suporta) e `experiments.baseUrl = "/coleta-dados-autorrelato"`.
+  - `.github/workflows/pages.yml`: build com `bun run build:web` e deploy a cada push em `master`, com `workflow_dispatch` para rodar à mão.
+  - Não se usa a cópia de `index.html` como `404.html`. Isso só seria necessário no modo `single`.
+- **Consequências:** o Pages precisa estar com Source = GitHub Actions (ajuste manual, uma vez). O link é a nota de rodapé da Seção 7.7.3. Não testado no Pages real ainda: a verificação foi o export e um servidor local com o subcaminho.
+- **Local:** `app.json`, `.github/workflows/pages.yml`, `docs/publicacao.md`, `docs/capitulo-7-atualizacoes.md`.

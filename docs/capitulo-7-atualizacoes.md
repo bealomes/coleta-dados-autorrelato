@@ -103,7 +103,7 @@ registro de episódio, retrospectiva, histórico pessoal, pausa, controle do apo
 do relógio. Os horários das perguntas fixas e sorteadas respeitam o silêncio, o intervalo mínimo e
 o limite diário. Ele serve para apresentar o desenho do instrumento e não coleta dados de
 participantes: tudo fica no aparelho, não há servidor e não há dados fisiológicos ou de contexto.
-A coleta só começa depois da aprovação do CEP A.\footnote{Protótipo disponível em \url{URL-A-DEFINIR}.}
+A coleta só começa depois da aprovação do CEP A.\footnote{Protótipo disponível em \url{https://bealomes.github.io/coleta-dados-autorrelato/}.}
 ```
 
 Limites a manter no texto: o relógio é simulado; o texto do consentimento é provisório; a
